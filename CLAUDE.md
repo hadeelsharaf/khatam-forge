@@ -1,0 +1,16 @@
+# khatam-forge
+
+Islamic geometric pattern generator. A VLM writes a small JSON spec; Python validates it and draws SVG. The model never writes SVG. See docs/ARCHITECTURE.md.
+
+## Commands
+
+- Install: `.venv\Scripts\python -m pip install -e .`
+- Render examples: `.venv\Scripts\python -m patterns.render_svg examples`
+- Test: `.venv\Scripts\python -m pytest`
+
+## Rules
+
+- Keep code small, clean and readable.
+- Ask before adding a file or dependency that was not asked for.
+- Do not push or add a git remote unless asked.
+- Keep API keys in environment variables or `.env` (ignored), never in the repo.
