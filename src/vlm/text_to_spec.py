@@ -1,7 +1,7 @@
 """Text to spec: the model writes a JSON spec from a sentence; pydantic checks it.
 
 Usage: python -m vlm.text_to_spec "calm khatam in turquoise and gold" [size ...]
-Writes output/<size>.svg for each size named (see SIZES in patterns/spec.py; default: all).
+Writes output/<size>.svg and .png for each size named (see SIZES in patterns/spec.py; default: all).
 """
 
 import json
@@ -9,6 +9,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+from patterns.render_png import render_png
 from patterns.render_svg import render_svg
 from patterns.spec import SIZES, PatternSpec
 
@@ -66,6 +67,7 @@ if __name__ == "__main__":
         sys.exit("The model did not give a valid spec.")
     Path("output").mkdir(exist_ok=True)
     for size in sys.argv[2:] or SIZES:
-        path = Path("output") / f"{size}.svg"
-        path.write_text(render_svg(spec.resized(size)))
-        print(f"wrote {path}")
+        sized, path = spec.resized(size), Path("output") / f"{size}.svg"
+        path.write_text(render_svg(sized))
+        path.with_suffix(".png").write_bytes(render_png(sized))
+        print(f"wrote {path} and .png")

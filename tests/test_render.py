@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from patterns.geometry import star
+from patterns.render_png import render_png
 from patterns.render_svg import render_svg
 from patterns.spec import PatternSpec
 
@@ -35,3 +36,11 @@ def test_example_renders_to_valid_svg(path):
     polygons = root.findall(f".//{SVG}polygon")
     assert polygons
     assert all(len(p.get("points").split()) == 2 * spec.star.points for p in polygons)
+
+
+def test_png_has_the_canvas_size():
+    spec = PatternSpec.model_validate(json.loads(EXAMPLES[0].read_text()))
+    png = render_png(spec)
+    assert png.startswith(b"\x89PNG")
+    width, height = int.from_bytes(png[16:20]), int.from_bytes(png[20:24])
+    assert (width, height) == (spec.canvas.width, spec.canvas.height)
