@@ -42,7 +42,7 @@ def hex_grid(width: float, height: float, spacing: float) -> Iterator[Point]:
 def build(spec: PatternSpec) -> list[Polygon]:
     """All star polygons for a spec, in canvas coordinates."""
     w, h = spec.canvas.width, spec.canvas.height
-    spacing = min(w, h) / 2
+    spacing = min(w, h) / spec.density
     grid = square_grid if spec.tiling == "square" else hex_grid
     outer = spacing / 2
     return [

@@ -32,6 +32,8 @@ Rules:
   Add a colour the request did not name only when fewer than three are named.
   Keep strong contrast between the line and both other colours.
 - "khatam" means an 8-point star on the square tiling.
+- density is how many stars fit across the shorter side. Use 2 for a bold tile and
+  4 to 6 for backgrounds, wallpapers and covers; when unsure, use 4.
 - inner_ratio near 0.3 gives sharp, thin points; near 0.9 gives a soft, round star.
 """
 

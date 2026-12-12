@@ -46,6 +46,7 @@ class PatternSpec(Strict):
     line: Line
     palette: list[HexColor] = Field(min_length=2, max_length=6)
     canvas: Canvas
+    density: int = Field(default=2, ge=1, le=12)  # stars across the shorter side
 
     @model_validator(mode="after")
     def star_fits_tiling(self) -> "PatternSpec":

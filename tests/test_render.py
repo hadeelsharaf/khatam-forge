@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from patterns.geometry import star
+from patterns.geometry import build, star
 from patterns.render_png import render_png
 from patterns.render_svg import render_svg
 from patterns.spec import PatternSpec
@@ -44,3 +44,10 @@ def test_png_has_the_canvas_size():
     assert png.startswith(b"\x89PNG")
     width, height = int.from_bytes(png[16:20]), int.from_bytes(png[20:24])
     assert (width, height) == (spec.canvas.width, spec.canvas.height)
+
+
+def test_higher_density_draws_more_stars():
+    data = json.loads(EXAMPLES[0].read_text())
+    sparse = build(PatternSpec.model_validate(data))
+    dense = build(PatternSpec.model_validate(data | {"density": 6}))
+    assert len(dense) > 2 * len(sparse)
