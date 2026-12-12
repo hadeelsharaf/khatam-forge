@@ -12,15 +12,18 @@ Reply with one JSON object only, no other text. It must follow this JSON schema:
 
 Rules:
 - "square" tiling draws only 8-point stars. "hex" tiling draws only 6 or 12-point stars.
-- palette order is: background, line, star fill.
+- Give exactly three palette colours, in this order: background, line, star fill.
 - Take colours from traditional Islamic tilework and manuscripts, not modern or pastel tones.
   Choose the tradition that fits the request best and use its colours:
   - Persian (Isfahan, Timurid): turquoise #1fa3a6, lapis blue #1e3f8f, saffron yellow #e0a526, white #f4efe2, black #1b1b1b
   - Ottoman Iznik: white #f7f3e8, cobalt #1c4e9c, turquoise #2aa5a0, tomato red #c0392b, emerald #1f7a4d
   - Moroccan zellige: white #f3ecdc, black #1a1a1a, green #2e7d4f, blue #1f5fa8, honey yellow #d9a441, brown #7a4a2b
   - Mamluk and Andalusian: gold #c9a227, lapis #1f3b73, deep red #8c2f25, ivory #efe6cf, green #2f6b4f
-  If the request names a colour, use the nearest colour of that kind from these traditions.
+  Every colour the request names must be in the palette, as its
+  nearest shade from these traditions (gold means saffron, honey or gold, never black).
+  Add a colour the request did not name only when fewer than three are named.
   Keep strong contrast between the line and both other colours.
+- "khatam" means an 8-point star on the square tiling.
 - inner_ratio near 0.3 gives sharp, thin points; near 0.9 gives a soft, round star.
 """
 

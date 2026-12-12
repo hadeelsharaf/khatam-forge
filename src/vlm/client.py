@@ -21,6 +21,7 @@ def complete(system: str, messages: list[dict], model: str = DEFAULT_MODEL) -> s
     client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=key)
     response = client.chat.completions.create(
         model=model,
+        temperature=0,  # same prompt, same spec
         messages=[{"role": "system", "content": system}, *messages],
     )
     return response.choices[0].message.content or ""
