@@ -6,6 +6,7 @@ Islamic geometric pattern generator. A VLM writes a small JSON spec; Python vali
 
 - Install: `.venv\Scripts\python -m pip install -e .`
 - Render examples: `.venv\Scripts\python -m patterns.render_svg examples`
+- Text-to-pattern eval (needs the key in `.env`): `.venv\Scripts\python eval\run_eval.py`
 - Test: `.venv\Scripts\python -m pytest`
 
 ## Rules
