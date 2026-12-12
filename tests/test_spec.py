@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from patterns.spec import PatternSpec
+from patterns.spec import SIZES, PatternSpec
 
 VALID = {
     "tiling": "square",
@@ -56,3 +56,12 @@ def test_allowed_star_and_tiling_pairs(tiling, points):
 def test_invalid_specs_are_rejected(changes):
     with pytest.raises(ValidationError):
         PatternSpec.model_validate(spec_with(**changes))
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_resized_keeps_the_design_and_scales_the_line(size):
+    spec = PatternSpec.model_validate(VALID)  # 1280x320, line 1.6
+    resized = PatternSpec.model_validate(spec.resized(size).model_dump())
+    assert (resized.canvas.width, resized.canvas.height) == SIZES[size]
+    assert resized.line.width == pytest.approx(1.6 * min(SIZES[size]) / 320)
+    assert resized.star == spec.star and resized.palette == spec.palette

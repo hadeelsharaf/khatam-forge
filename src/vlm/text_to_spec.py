@@ -1,9 +1,16 @@
-"""Text to spec: the model writes a JSON spec from a sentence; pydantic checks it."""
+"""Text to spec: the model writes a JSON spec from a sentence; pydantic checks it.
+
+Usage: python -m vlm.text_to_spec "calm khatam in turquoise and gold" [size ...]
+Writes output/<size>.svg for each size named (see SIZES in patterns/spec.py; default: all).
+"""
 
 import json
+import sys
 from collections.abc import Callable
+from pathlib import Path
 
-from patterns.spec import PatternSpec
+from patterns.render_svg import render_svg
+from patterns.spec import SIZES, PatternSpec
 
 SYSTEM = f"""You design Islamic geometric star patterns.
 Reply with one JSON object only, no other text. It must follow this JSON schema:
@@ -49,3 +56,16 @@ def text_to_spec(prompt: str, complete: Complete, retries: int = 1) -> tuple[Pat
                 {"role": "user", "content": f"That spec is not valid:\n{error}\nReply with the corrected JSON object only."},
             ]
     return None, attempt
+
+
+if __name__ == "__main__":
+    from vlm.client import complete
+
+    spec, _ = text_to_spec(sys.argv[1], complete)
+    if spec is None:
+        sys.exit("The model did not give a valid spec.")
+    Path("output").mkdir(exist_ok=True)
+    for size in sys.argv[2:] or SIZES:
+        path = Path("output") / f"{size}.svg"
+        path.write_text(render_svg(spec.resized(size)))
+        print(f"wrote {path}")

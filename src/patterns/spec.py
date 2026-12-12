@@ -9,6 +9,17 @@ HexColor = Annotated[str, Field(pattern=r"^#(?:[0-9a-fA-F]{3}){1,2}$")]
 # Which star sizes each grid can draw.
 STARS_PER_TILING = {"square": {8}, "hex": {6, 12}}
 
+# Output sizes in pixels (width, height). Sources are listed in docs/ARCHITECTURE.md.
+SIZES = {
+    "phone": (1080, 2400),
+    "desktop": (3840, 2160),
+    "story": (1080, 1920),
+    "instagram_post": (1080, 1350),
+    "square_post": (1080, 1080),
+    "facebook_cover": (1702, 630),
+    "tumblr_header": (3000, 1055),
+}
+
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -45,3 +56,12 @@ class PatternSpec(Strict):
                 f"{self.tiling} allows {sorted(allowed)}"
             )
         return self
+
+    def resized(self, size: str) -> "PatternSpec":
+        """The same design on a named size from SIZES; the line keeps its relative thickness."""
+        width, height = SIZES[size]
+        scale = min(width, height) / min(self.canvas.width, self.canvas.height)
+        return self.model_copy(update={
+            "canvas": Canvas(width=width, height=height),
+            "line": self.line.model_copy(update={"width": min(self.line.width * scale, 20)}),
+        })

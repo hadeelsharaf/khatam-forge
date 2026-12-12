@@ -21,3 +21,17 @@ flowchart LR
 - **`eval/run_eval.py`**: runs 20 prompts, prints the valid-spec rate, and writes a gallery to `eval/results/text_to_spec.html`.
 
 Each module depends only on the one before it, so each part can be tested alone.
+
+## Output sizes
+
+`SIZES` in `patterns/spec.py` names the sizes; `spec.resized(name)` puts a design on one. SVG is a vector format, so the numbers set the shape of the image, and it stays sharp at any scale.
+
+| Name | Pixels | Source |
+|---|---|---|
+| `phone` | 1080 x 2400 | common 20:9 phone screen (no official standard) |
+| `desktop` | 3840 x 2160 | 16:9, 4K (no official standard) |
+| `story` | 1080 x 1920 | 9:16, Instagram and Facebook stories ([Instagram help](https://help.instagram.com/1038071743007909)) |
+| `instagram_post` | 1080 x 1350 | 4:5; Instagram accepts 1.91:1 to 3:4 at 1080 wide ([Instagram help](https://help.instagram.com/1631821640426723/)) |
+| `square_post` | 1080 x 1080 | 1:1, works on Instagram, Facebook and Tumblr |
+| `facebook_cover` | 1702 x 630 | twice the official 851 x 315 ([Facebook help](https://www.facebook.com/help/125379114252045)) |
+| `tumblr_header` | 3000 x 1055 | Tumblr's default header size (community source, not Tumblr help) |
