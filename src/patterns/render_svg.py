@@ -26,7 +26,7 @@ def render_svg(spec: PatternSpec) -> str:
     last one. With three colours the centre is the background.
     """
     w, h = spec.canvas.width, spec.canvas.height
-    background, line, *fills = spec.palette
+    background, line, *fills = (spec.shaded() if spec.one_colour else spec).palette
     centre_fill = fills[1] if len(fills) > 1 else background
     petal_fills = (fills[:1] + fills[2:]) or [background]
     places = placements(spec)

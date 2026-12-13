@@ -52,7 +52,7 @@ Each phase is small and ends with something you can show.
 - Phase 1, geometry engine: done.
 - Phase 2, text to pattern: done. 20/20 valid specs with qwen/qwen4-35b-a3b. Also added: traditional and modern named palettes, output size presets, PNG export, a density setting.
 - Phase 3, photo to pattern: done. On 20 labelled images, Gemini read 20/20 star counts, Qwen 15/20, the free NVIDIA model 10/20. Gemini cost about $0.69 for the run; the others cost under one cent.
-- Detail roadmap (below): steps 1 to 4 done. Step 5, the one-colour option, is next, then step 6, metallic and light effects. Phase 4 comes after it.
+- Detail roadmap (below): steps 1 to 5 done. Step 6, metallic and light effects, is next. Phase 4 comes after it.
 
 ## Detail roadmap
 

@@ -82,3 +82,10 @@ def test_interlace_draws_one_strap_over_the_other_at_each_crossing():
     assert "<polyline" not in flat
     assert bridges
     assert all(len(b.get("points").split()) == 3 for b in bridges)
+
+
+def test_one_colour_uses_only_shades_of_the_third_palette_colour():
+    data = json.loads(EXAMPLES[0].read_text()) | {"palette": ["#ffffff", "#000000", "#1e3f8f", "#e0a526"]}
+    svg = render_svg(PatternSpec.model_validate(data | {"one_colour": True}))
+    assert "#e0a526" not in svg and "#000000" not in svg
+    assert 'fill="#1e3f8f99"' in svg

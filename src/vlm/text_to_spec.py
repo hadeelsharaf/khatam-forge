@@ -43,6 +43,8 @@ Rules:
   Fill the other places with colours from the same tradition or named palette.
   Keep strong contrast between the line and the colours beside it.
 - "khatam" means an 8-point star on the square tiling.
+- Set "one_colour" to true only when the request asks for one colour, a single colour or a
+  monochrome design. Put that colour third in the palette; every part is then drawn in shades of it.
 - density is how many stars fit across the shorter side. Use 2 for a bold tile and
   4 to 6 for backgrounds, wallpapers and covers; when unsure, use 4.
 - inner_ratio near 0.3 gives sharp, thin points; near 0.9 gives a soft, round star.

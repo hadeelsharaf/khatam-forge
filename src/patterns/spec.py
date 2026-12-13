@@ -4,7 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-HexColor = Annotated[str, Field(pattern=r"^#(?:[0-9a-fA-F]{3}){1,2}$")]
+# The 8-digit form ends with two digits of opacity.
+HexColor = Annotated[str, Field(pattern=r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")]
 
 # Which star sizes each grid can draw.
 STARS_PER_TILING = {"square": {8, 16}, "hex": {6, 12}, "rhombic": {10}}
@@ -47,6 +48,7 @@ class PatternSpec(Strict):
     palette: list[HexColor] = Field(min_length=2, max_length=6)
     canvas: Canvas
     density: int = Field(default=2, ge=1, le=12)  # stars across the shorter side
+    one_colour: bool = False  # draw everything as shades of the third palette colour
 
     @model_validator(mode="after")
     def star_fits_tiling(self) -> "PatternSpec":
@@ -57,6 +59,16 @@ class PatternSpec(Strict):
                 f"{self.tiling} allows {sorted(allowed)}"
             )
         return self
+
+    def shaded(self) -> "PatternSpec":
+        """The same design in one colour: a pale background, a solid line, and
+        fills that are the same colour at different levels of transparency."""
+        base = self.palette[min(2, len(self.palette) - 1)].lstrip("#")[:6]
+        if len(base) == 3:
+            base = "".join(2 * digit for digit in base)
+        pale = "".join(f"{round(255 - (255 - int(base[i : i + 2], 16)) * 0.12):02x}" for i in (0, 2, 4))
+        palette = [f"#{pale}", f"#{base}"] + [f"#{base}{alpha}" for alpha in ("99", "40", "66", "cc")]
+        return self.model_copy(update={"palette": palette, "one_colour": False})
 
     def resized(self, size: str) -> "PatternSpec":
         """The same design on a named size from SIZES; the line keeps its relative thickness."""
