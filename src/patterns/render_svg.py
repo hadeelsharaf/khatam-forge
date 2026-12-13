@@ -17,6 +17,23 @@ def _polygon(points: Polygon, fill: str | None = None) -> str:
     return f'<polygon points="{coords}"/>' if fill is None else f'<polygon fill="{fill}" points="{coords}"/>'
 
 
+METAL_FILLS = ["#ffffff1f", "#ffffff38", "#ffffff0d", "#00000059"]  # greys over the dark background
+
+
+def _metal_defs(w: int, h: int) -> str:
+    """Brushed silver for the lines, a dark backdrop, and a soft blur for the lights."""
+    stops = [(0, "#5d6168"), (0.3, "#e9ecf0"), (0.45, "#ffffff"), (0.6, "#aeb3bb"), (1, "#3f4349")]
+    silver = "".join(f'<stop offset="{at}" stop-color="{colour}"/>' for at, colour in stops)
+    return (
+        f'<defs>\n    <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
+        f'x2="{min(w, h) * 0.3:.0f}" y2="{min(w, h) * 0.3:.0f}" spreadMethod="reflect">{silver}</linearGradient>\n'
+        f'    <radialGradient id="dark" cx="50%" cy="40%" r="75%">'
+        f'<stop offset="0" stop-color="#3a3d43"/><stop offset="1" stop-color="#0c0d0f"/></radialGradient>\n'
+        f'    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%">'
+        f'<feGaussianBlur stdDeviation="{min(w, h) / 250:.1f}"/></filter>\n  </defs>\n  '
+    )
+
+
 def render_svg(spec: PatternSpec) -> str:
     """Palette order: background, line, petals, centre stars, then extra petal colours.
 
@@ -24,9 +41,16 @@ def render_svg(spec: PatternSpec) -> str:
     Stars take the petal colours in turn by colour group, so with five or six
     colours neighbouring stars differ, and the small shapes in the gaps take the
     last one. With three colours the centre is the background.
+
+    `metallic` ignores the palette: silver lines with moving highlights on a
+    dark backdrop, grey fills, and a small glowing light in every star.
     """
     w, h = spec.canvas.width, spec.canvas.height
     background, line, *fills = (spec.shaded() if spec.one_colour else spec).palette
+    band = background  # the middle of a woven strap
+    if spec.metallic:
+        background, band, fills = "url(#dark)", "url(#metal)", METAL_FILLS
+        line = "#08090a" if spec.line.interlace else band
     centre_fill = fills[1] if len(fills) > 1 else background
     petal_fills = (fills[:1] + fills[2:]) or [background]
     places = placements(spec)
@@ -60,17 +84,22 @@ def render_svg(spec: PatternSpec) -> str:
             for piece in weave(shapes, 1.5 * strap)
         )
         layers += [
-            f'<g fill="none" stroke="{background}" stroke-width="{inner}" '
+            f'<g fill="none" stroke="{band}" stroke-width="{inner}" '
             f'stroke-linejoin="round">\n    {outlines}\n    {centres}\n    {cores}\n  </g>',
             f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {bridges}\n  </g>',
-            f'<g fill="none" stroke="{background}" stroke-width="{inner}" stroke-linejoin="round" '
+            f'<g fill="none" stroke="{band}" stroke-width="{inner}" stroke-linejoin="round" '
             f'stroke-linecap="round">\n    {bridges}\n  </g>',
         ]
+
+    if spec.metallic:
+        lights = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r / 14:.2f}"/>' for x, y, r, _ in places)
+        layers.append(f'<g fill="#ffffff" filter="url(#glow)">{lights}</g>')
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
         f'viewBox="0 0 {w} {h}">\n'
-        f'  <rect width="{w}" height="{h}" fill="{background}"/>\n  '
+        f"  {_metal_defs(w, h) if spec.metallic else ''}"
+        f'<rect width="{w}" height="{h}" fill="{background}"/>\n  '
         + "\n  ".join(layers)
         + "\n</svg>\n"
     )
