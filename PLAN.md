@@ -54,6 +54,17 @@ Each phase is small and ends with something you can show.
 - Phase 3, photo to pattern: done. On 20 labelled images, Gemini read 20/20 star counts, Qwen 15/20, the free NVIDIA model 10/20. Gemini cost about $0.69 for the run; the others cost under one cent.
 - Detail roadmap (below): steps 1 to 9 done.
 - Phase 4, critic loop: code and tests done (`src/vlm/critic.py`, `eval/critic_eval.py`). On 10 prompts with openai/gpt-6-luna as the critic, the mean score went from 5.4 to 7.8. It went up on 8 prompts and down on none, and the whole run cost $0.02. By eye, 7 of the 10 final images follow the prompt clearly better, mostly in colour. The first critic choice, openai/gpt-6.2-sol, was dropped as too costly.
+- Phase 5, polish: README and a short demo first. The Medium article is on hold.
+
+## Next steps
+
+After phase 5:
+
+- **Persian girih.** True 10-fold patterns built from decagons, pentagons and bow ties, in place of the simple rhombic grid used for 10-point stars now.
+- **Tidy-ups from the code review:**
+  - Move pytest to a dev-only dependency group.
+  - Add a test that woven straps really go over, then under, then over.
+  - Document which option wins when both `metallic` and `one_colour` are set (metallic does).
 
 ## Detail roadmap
 
