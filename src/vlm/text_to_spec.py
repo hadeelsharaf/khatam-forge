@@ -35,6 +35,8 @@ Rules:
   - forest: olive #606c38, dark forest green #283618, cream #fefae0, tan #dda15e, burnt orange #bc6c25
   - golden: pale sage #ccd5ae, light sage #e9edc9, cream #fefae0, wheat #faedcd, tan #d4a373
   - meadow: dark green #386641, leaf green #6a994e, lime #a7c957, cream #f2e8cf, red #bc4749
+  - latte: midnight blue #2c4459, olive #606c38, cream #fefae0, latte #c3a582, brown #774419
+  - veggie: olive #606c38, dark green #283618, cream #fefae0, tan #dda15e, burnt orange #bc6c25, caramel #c98850, sand #d4a373
   Every colour the request names must be in the palette, as its
   nearest shade from these traditions (gold means saffron, honey or gold, never black).
   Add a colour the request did not name only when fewer than three are named.
