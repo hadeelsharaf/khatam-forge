@@ -52,7 +52,7 @@ Each phase is small and ends with something you can show.
 - Phase 1, geometry engine: done.
 - Phase 2, text to pattern: done. 20/20 valid specs with qwen/qwen4-35b-a3b. Also added: traditional and modern named palettes, output size presets, PNG export, a density setting.
 - Phase 3, photo to pattern: done. On 20 labelled images, Gemini read 20/20 star counts, Qwen 15/20, the free NVIDIA model 10/20. Gemini cost about $0.69 for the run; the others cost under one cent.
-- Detail roadmap (below): steps 1 to 4 done. Step 5, metallic and light effects, is next. Phase 4 comes after it.
+- Detail roadmap (below): steps 1 to 4 done. Step 5, the one-colour option, is next, then step 6, metallic and light effects. Phase 4 comes after it.
 
 ## Detail roadmap
 
@@ -62,7 +62,8 @@ Goal: move from simple stars towards the richness of real tilework: many small i
 2. **Polygons in contact (Hankin's method).** Lines grow from the middle of each edge of a base tiling until they meet. One method gives most classic patterns, and opens 10 and 16-point stars and line lattices.
 3. **True woven straps.** Lines become wide bands that pass over and under each other.
 4. **Finer rosette detail.** Smaller stars and shapes nested inside the large ones.
-5. **Metallic and light effects.** Brushed silver or chrome bands with bright highlights along their edges, on a dark background with small glowing points of light. In SVG this means gradients along the straps, bevel highlights and soft glow filters. It builds on the woven straps of step 3.
+5. **One-colour option.** Every part of the pattern is a shade of one chosen colour, lighter or darker, with different levels of transparency. It reuses the per-shape colours of step 1.
+6. **Metallic and light effects.** Brushed silver or chrome bands with bright highlights along their edges, on a dark background with small glowing points of light. In SVG this means gradients along the straps, bevel highlights and soft glow filters. It builds on the woven straps of step 3.
 
 Out of scope: 3D carved vaults (muqarnas).
 
