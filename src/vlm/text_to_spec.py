@@ -20,7 +20,8 @@ Reply with one JSON object only, no other text. It must follow this JSON schema:
 
 Rules:
 - "square" tiling draws only 8-point stars. "hex" tiling draws only 6 or 12-point stars.
-- Give exactly three palette colours, in this order: background, line, star fill.
+- Give five or six palette colours, in this order: background, line, petals, centre stars,
+  then one or two more petal colours. Neighbouring stars take the petal colours in turn.
 - Take colours from traditional Islamic tilework and manuscripts, not modern or pastel tones.
   Choose the tradition that fits the request best and use its colours:
   - Persian (Isfahan, Timurid): turquoise #1fa3a6, lapis blue #1e3f8f, saffron yellow #e0a526, white #f4efe2, black #1b1b1b
@@ -39,8 +40,8 @@ Rules:
   - veggie: olive #606c38, dark green #283618, cream #fefae0, tan #dda15e, burnt orange #bc6c25, caramel #c98850, sand #d4a373
   Every colour the request names must be in the palette, as its
   nearest shade from these traditions (gold means saffron, honey or gold, never black).
-  Add a colour the request did not name only when fewer than three are named.
-  Keep strong contrast between the line and both other colours.
+  Fill the other places with colours from the same tradition or named palette.
+  Keep strong contrast between the line and the colours beside it.
 - "khatam" means an 8-point star on the square tiling.
 - density is how many stars fit across the shorter side. Use 2 for a bold tile and
   4 to 6 for backgrounds, wallpapers and covers; when unsure, use 4.

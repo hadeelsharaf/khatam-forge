@@ -8,38 +8,46 @@ import json
 import sys
 from pathlib import Path
 
-from .geometry import Polygon, build, centres
+from .geometry import Polygon, centre, petals, placements
 from .spec import PatternSpec
 
 
-def _polygon(points: Polygon) -> str:
+def _polygon(points: Polygon, fill: str | None = None) -> str:
     coords = " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
-    return f'<polygon points="{coords}"/>'
+    return f'<polygon points="{coords}"/>' if fill is None else f'<polygon fill="{fill}" points="{coords}"/>'
 
 
 def render_svg(spec: PatternSpec) -> str:
-    """Palette order: background, line, then petal fill (falls back to background)."""
+    """Palette order: background, line, petals, centre stars, then extra petal colours.
+
+    Stars take the petal colours in turn by colour group, so with five or six
+    colours neighbouring stars differ. With three colours the centre is the background.
+    """
     w, h = spec.canvas.width, spec.canvas.height
-    background, line, *rest = spec.palette
-    fill = rest[0] if rest else background
-    shapes = "\n    ".join(_polygon(p) for p in build(spec))
-    hearts = "\n    ".join(_polygon(p) for p in centres(spec))
+    background, line, *fills = spec.palette
+    centre_fill = fills[1] if len(fills) > 1 else background
+    petal_fills = (fills[:1] + fills[2:]) or [background]
+    places = placements(spec)
+    outlines = "\n    ".join(_polygon(petals(spec, x, y, r)) for x, y, r, _ in places)
+    coloured = "\n    ".join(
+        _polygon(petals(spec, x, y, r), petal_fills[group % len(petal_fills)]) for x, y, r, group in places
+    )
+    centres = "\n    ".join(_polygon(centre(spec, x, y, r)) for x, y, r, _ in places)
     width = spec.line.width
 
     layers = [
-        f'<g fill="{fill}" stroke="{line}" stroke-width="{width * (3 if spec.line.interlace else 1)}" '
-        f'stroke-linejoin="round">\n    {shapes}\n  </g>'
+        f'<g stroke="{line}" stroke-width="{width * (3 if spec.line.interlace else 1)}" '
+        f'stroke-linejoin="round">\n    {coloured}\n  </g>'
     ]
     if spec.line.interlace:
         # A thin background-coloured line inside the thick one reads as a woven strap.
         layers.append(
             f'<g fill="none" stroke="{background}" stroke-width="{width}" '
-            f'stroke-linejoin="round">\n    {shapes}\n  </g>'
+            f'stroke-linejoin="round">\n    {outlines}\n  </g>'
         )
-    # The centre star of each rosette, in the background colour with a plain line.
     layers.append(
-        f'<g fill="{background}" stroke="{line}" stroke-width="{width}" '
-        f'stroke-linejoin="round">\n    {hearts}\n  </g>'
+        f'<g fill="{centre_fill}" stroke="{line}" stroke-width="{width}" '
+        f'stroke-linejoin="round">\n    {centres}\n  </g>'
     )
 
     return (

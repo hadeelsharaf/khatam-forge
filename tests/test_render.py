@@ -51,3 +51,10 @@ def test_higher_density_draws_more_stars():
     sparse = build(PatternSpec.model_validate(data))
     dense = build(PatternSpec.model_validate(data | {"density": 6}))
     assert len(dense) > 2 * len(sparse)
+
+
+def test_six_colour_palette_gives_each_shape_kind_a_colour():
+    data = json.loads(EXAMPLES[0].read_text())  # a hex pattern
+    palette = ["#ffffff", "#000000", "#110000", "#220000", "#330000", "#440000"]
+    svg = render_svg(PatternSpec.model_validate(data | {"palette": palette}))
+    assert all(f'fill="{colour}"' in svg for colour in palette if colour != "#000000")
