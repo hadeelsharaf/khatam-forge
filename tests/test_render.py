@@ -91,9 +91,9 @@ def test_one_colour_uses_only_shades_of_the_third_palette_colour():
     assert 'fill="#1e3f8f99"' in svg
 
 
-def test_metallic_draws_silver_lines_and_glowing_lights_and_still_renders():
+def test_metallic_draws_metal_lines_and_still_renders():
     spec = PatternSpec.model_validate(json.loads(EXAMPLES[0].read_text()) | {"metallic": True})
     svg = render_svg(spec)
-    assert 'stroke="url(#metal)"' in svg and 'fill="url(#glow)"' in svg
+    assert 'stroke="url(#metal)"' in svg and "<circle" not in svg
     assert ET.fromstring(svg).find(f"{SVG}defs") is not None
     assert render_png(spec).startswith(b"\x89PNG")

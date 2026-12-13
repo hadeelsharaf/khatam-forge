@@ -25,7 +25,7 @@ def _mix(colour: str, other: int, share: float) -> str:
 
 
 def _metal_defs(w: int, h: int, base: str) -> str:
-    """Polished metal in the colour `base` for the lines, a pale backdrop, and a soft glow for the lights."""
+    """Polished metal in the colour `base` for the lines, and a pale backdrop."""
     stops = [(0, _mix(base, 0, 0.15)), (0.35, _mix(base, 255, 0.4)), (0.5, _mix(base, 255, 0.85)),
              (0.65, _mix(base, 255, 0.25)), (1, _mix(base, 0, 0.25))]
     metal = "".join(f'<stop offset="{at}" stop-color="{colour}"/>' for at, colour in stops)
@@ -38,10 +38,7 @@ def _metal_defs(w: int, h: int, base: str) -> str:
         f'<stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient>\n'
         f'    <radialGradient id="backdrop" cx="50%" cy="40%" r="75%">'
         f'<stop offset="0" stop-color="{_mix(base, 255, 0.88)}"/>'
-        f'<stop offset="1" stop-color="{_mix(base, 255, 0.62)}"/></radialGradient>\n'
-        # A gradient per dot, not a blur filter: blurring a 4K canvas takes minutes.
-        f'    <radialGradient id="glow"><stop offset="0.2" stop-color="#ffffff"/>'
-        f'<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>\n  </defs>\n  '
+        f'<stop offset="1" stop-color="{_mix(base, 255, 0.62)}"/></radialGradient>\n  </defs>\n  '
     )
 
 
@@ -54,8 +51,7 @@ def render_svg(spec: PatternSpec) -> str:
     last one. With three colours the centre is the background.
 
     `metallic` draws everything in the third palette colour: polished metal
-    lines with moving highlights on a pale backdrop, see-through fills, and
-    a small glowing light in every star.
+    lines with moving highlights on a pale backdrop, with tinted fills.
     """
     w, h = spec.canvas.width, spec.canvas.height
     background, line, *fills = (spec.shaded() if spec.one_colour else spec).palette
@@ -125,10 +121,6 @@ def render_svg(spec: PatternSpec) -> str:
         ]
         if spec.metallic:
             layers.append(shine(middles))
-
-    if spec.metallic:
-        lights = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r / 9:.2f}"/>' for x, y, r, _ in places)
-        layers.append(f'<g fill="url(#glow)">{lights}</g>')
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '

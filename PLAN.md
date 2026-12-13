@@ -63,7 +63,7 @@ Goal: move from simple stars towards the richness of real tilework: many small i
 3. **True woven straps.** Lines become wide bands that pass over and under each other.
 4. **Finer rosette detail.** Smaller stars and shapes nested inside the large ones.
 5. **One-colour option.** Every part of the pattern is a shade of one chosen colour, lighter or darker, with different levels of transparency. It reuses the per-shape colours of step 1.
-6. **Metallic and light effects.** Brushed silver or chrome bands with bright highlights along their edges, on a dark background with small glowing points of light. In SVG this means gradients along the straps, bevel highlights and soft glow filters. It builds on the woven straps of step 3.
+6. **Metallic effect.** Woven straps drawn as polished metal rods with highlights and soft shadows, in shades of one colour on a pale background. Dark backgrounds and glowing light points were tried and dropped after review.
 
 Out of scope: 3D carved vaults (muqarnas).
 
