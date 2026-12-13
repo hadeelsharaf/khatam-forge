@@ -161,7 +161,9 @@ def gaps(spec: PatternSpec) -> list[Polygon]:
             shape += [rays[ray][0], point]
             ray = other ^ 1  # the other ray leaving the star point we arrived at
         if ray == start and len(shape) >= 6:
-            shapes.append(shape)
+            # The rhombic gaps are lopsided, so lines that meet inside them bend
+            # at odd angles. A plain triangle between the three points is cleaner.
+            shapes.append(shape[::2] if spec.tiling == "rhombic" else shape)
     return shapes
 
 

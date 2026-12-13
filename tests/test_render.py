@@ -61,7 +61,7 @@ def test_six_colour_palette_gives_each_shape_kind_a_colour():
     assert all(f'fill="{colour}"' in svg for colour in palette if colour != "#000000")
 
 
-@pytest.mark.parametrize("tiling, points, corners", [("hex", 12, 6), ("rhombic", 10, 6)])
+@pytest.mark.parametrize("tiling, points, corners", [("hex", 12, 6), ("rhombic", 10, 3)])
 def test_gaps_between_stars_are_filled_with_closed_shapes(tiling, points, corners):
     data = json.loads(EXAMPLES[0].read_text()) | {"tiling": tiling, "density": 3}
     data["star"] = {"points": points, "inner_ratio": 0.6}
