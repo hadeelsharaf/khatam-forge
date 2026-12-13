@@ -26,17 +26,21 @@ def _mix(colour: str, other: int, share: float) -> str:
 
 def _metal_defs(w: int, h: int, base: str) -> str:
     """Polished metal in the colour `base` for the lines, a pale backdrop, and a soft glow for the lights."""
-    stops = [(0, _mix(base, 0, 0.35)), (0.3, _mix(base, 255, 0.6)), (0.45, _mix(base, 255, 0.95)),
-             (0.6, _mix(base, 255, 0.15)), (1, _mix(base, 0, 0.5))]
+    stops = [(0, _mix(base, 0, 0.15)), (0.35, _mix(base, 255, 0.4)), (0.5, _mix(base, 255, 0.85)),
+             (0.65, _mix(base, 255, 0.25)), (1, _mix(base, 0, 0.25))]
     metal = "".join(f'<stop offset="{at}" stop-color="{colour}"/>' for at, colour in stops)
     return (
         f'<defs>\n    <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
-        f'x2="{min(w, h) * 0.3:.0f}" y2="{min(w, h) * 0.3:.0f}" spreadMethod="reflect">{metal}</linearGradient>\n'
+        f'x2="{min(w, h) * 0.45:.0f}" y2="{min(w, h) * 0.45:.0f}" spreadMethod="reflect">{metal}</linearGradient>\n'
+        # A soft band of light across the whole image, laid over the fills like a glaze.
+        f'    <linearGradient id="glaze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/>'
+        f'<stop offset="0.5" stop-color="#fff" stop-opacity="0"/>'
+        f'<stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient>\n'
         f'    <radialGradient id="backdrop" cx="50%" cy="40%" r="75%">'
         f'<stop offset="0" stop-color="{_mix(base, 255, 0.88)}"/>'
         f'<stop offset="1" stop-color="{_mix(base, 255, 0.62)}"/></radialGradient>\n'
         # A gradient per dot, not a blur filter: blurring a 4K canvas takes minutes.
-        f'    <radialGradient id="glow"><stop offset="0.25" stop-color="#ffffff"/>'
+        f'    <radialGradient id="glow"><stop offset="0.2" stop-color="#ffffff"/>'
         f'<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>\n  </defs>\n  '
     )
 
@@ -59,8 +63,8 @@ def render_svg(spec: PatternSpec) -> str:
     if spec.metallic:
         base = _mix(spec.palette[min(2, len(spec.palette) - 1)], 0, 0)
         background, band = "url(#backdrop)", "url(#metal)"
-        fills = [base + alpha for alpha in ("66", "99", "33", "cc")]
-        line = _mix(base, 0, 0.6) if spec.line.interlace else band
+        fills = [_mix(base, 255, 0.5), _mix(base, 255, 0.2), _mix(base, 255, 0.7), _mix(base, 0, 0.1)]
+        line = _mix(base, 0, 0.45) if spec.line.interlace else band
     centre_fill = fills[1] if len(fills) > 1 else background
     petal_fills = (fills[:1] + fills[2:]) or [background]
     places = placements(spec)
@@ -84,25 +88,46 @@ def render_svg(spec: PatternSpec) -> str:
         f'<g fill="{petal_fills[-1]}" stroke="{line}" stroke-width="{strap}" '
         f'stroke-linejoin="round">\n    {cores}\n  </g>',
     ]
+    if spec.metallic:
+        layers.append(f'<rect width="{w}" height="{h}" fill="url(#glaze)"/>')
     if spec.line.interlace:
         # Wide straps: a background-coloured band with a thin edge on each side.
         # At every crossing one strap is drawn again on top, so it passes over the other.
         shapes = [petals(spec, x, y, r) for x, y, r, _ in places] + fillers
         shapes += [centre(spec, x, y, r, level) for x, y, r, _ in places for level in (1, 2)]
-        bridges = "\n    ".join(
-            '<polyline points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in piece) + '"/>'
-            for piece in weave(shapes, 1.5 * strap)
+        def bridges(reach: float) -> str:
+            return "\n    ".join(
+                '<polyline points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in piece) + '"/>'
+                for piece in weave(shapes, reach)
+            )
+
+        # The middle of a bridge runs a little further than its edges, which hides the join.
+        edges, middles = bridges(1.5 * strap), bridges(1.5 * strap + inner / 2)
+        straps = f"{outlines}\n    {centres}\n    {cores}"
+        # A metal strap is rounded like a rod: brighter towards its middle line.
+        shine = lambda lines: (
+            f'<g fill="none" stroke="#ffffff" stroke-linejoin="round">\n'
+            f'    <g opacity="0.3" stroke-width="{width * 1.7}">{lines}</g>\n'
+            f'    <g opacity="0.75" stroke-width="{width * 0.5}">{lines}</g>\n  </g>'
         )
+        if spec.metallic:  # a soft shadow under the straps lifts them off the surface
+            layers.append(
+                f'<g fill="none" stroke="#000000" opacity="0.2" stroke-width="{strap}" stroke-linejoin="round" '
+                f'transform="translate({width * 1.6} {width * 1.6})">\n    {straps}\n  </g>'
+            )
+        layers.append(f'<g fill="none" stroke="{band}" stroke-width="{inner}" stroke-linejoin="round">\n    {straps}\n  </g>')
+        if spec.metallic:
+            layers.append(shine(straps))
         layers += [
-            f'<g fill="none" stroke="{band}" stroke-width="{inner}" '
-            f'stroke-linejoin="round">\n    {outlines}\n    {centres}\n    {cores}\n  </g>',
-            f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {bridges}\n  </g>',
+            f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {edges}\n  </g>',
             f'<g fill="none" stroke="{band}" stroke-width="{inner}" stroke-linejoin="round" '
-            f'stroke-linecap="round">\n    {bridges}\n  </g>',
+            f'stroke-linecap="{"butt" if spec.metallic else "round"}">\n    {middles}\n  </g>',
         ]
+        if spec.metallic:
+            layers.append(shine(middles))
 
     if spec.metallic:
-        lights = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r / 6:.2f}"/>' for x, y, r, _ in places)
+        lights = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r / 9:.2f}"/>' for x, y, r, _ in places)
         layers.append(f'<g fill="url(#glow)">{lights}</g>')
 
     return (
