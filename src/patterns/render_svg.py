@@ -20,6 +20,7 @@ def _polygon(points: Polygon, fill: str | None = None) -> str:
 def render_svg(spec: PatternSpec) -> str:
     """Palette order: background, line, petals, centre stars, then extra petal colours.
 
+    Each centre star holds a smaller core star in the last petal colour.
     Stars take the petal colours in turn by colour group, so with five or six
     colours neighbouring stars differ, and the small shapes in the gaps take the
     last one. With three colours the centre is the background.
@@ -34,6 +35,7 @@ def render_svg(spec: PatternSpec) -> str:
         _polygon(petals(spec, x, y, r), petal_fills[group % len(petal_fills)]) for x, y, r, group in places
     )
     centres = "\n    ".join(_polygon(centre(spec, x, y, r)) for x, y, r, _ in places)
+    cores = "\n    ".join(_polygon(centre(spec, x, y, r, 2)) for x, y, r, _ in places)
     fillers = gaps(spec)
     outlines += "".join("\n    " + _polygon(shape) for shape in fillers)
     coloured += "".join("\n    " + _polygon(shape, petal_fills[-1]) for shape in fillers)
@@ -45,19 +47,21 @@ def render_svg(spec: PatternSpec) -> str:
         f'<g stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {coloured}\n  </g>',
         f'<g fill="{centre_fill}" stroke="{line}" stroke-width="{strap}" '
         f'stroke-linejoin="round">\n    {centres}\n  </g>',
+        f'<g fill="{petal_fills[-1]}" stroke="{line}" stroke-width="{strap}" '
+        f'stroke-linejoin="round">\n    {cores}\n  </g>',
     ]
     if spec.line.interlace:
         # Wide straps: a background-coloured band with a thin edge on each side.
         # At every crossing one strap is drawn again on top, so it passes over the other.
         shapes = [petals(spec, x, y, r) for x, y, r, _ in places] + fillers
-        shapes += [centre(spec, x, y, r) for x, y, r, _ in places]
+        shapes += [centre(spec, x, y, r, level) for x, y, r, _ in places for level in (1, 2)]
         bridges = "\n    ".join(
             '<polyline points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in piece) + '"/>'
             for piece in weave(shapes, 1.5 * strap)
         )
         layers += [
             f'<g fill="none" stroke="{background}" stroke-width="{inner}" '
-            f'stroke-linejoin="round">\n    {outlines}\n    {centres}\n  </g>',
+            f'stroke-linejoin="round">\n    {outlines}\n    {centres}\n    {cores}\n  </g>',
             f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {bridges}\n  </g>',
             f'<g fill="none" stroke="{background}" stroke-width="{inner}" stroke-linejoin="round" '
             f'stroke-linecap="round">\n    {bridges}\n  </g>',

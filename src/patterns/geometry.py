@@ -79,11 +79,12 @@ def petals(spec: PatternSpec, x: float, y: float, r: float) -> Polygon:
     return star(x, y, spec.star.points, r, spec.star.inner_ratio)
 
 
-def centre(spec: PatternSpec, x: float, y: float, r: float) -> Polygon:
+def centre(spec: PatternSpec, x: float, y: float, r: float, level: int = 1) -> Polygon:
     """A smaller star inside a star, turned so its tips meet the outer star's
-    inner corners. Together they make a rosette: a centre star ringed by petals."""
+    inner corners. Together they make a rosette: a centre star ringed by petals.
+    Level 2 is the star nested inside the centre star, the core of the rosette."""
     ratio = spec.star.inner_ratio
-    return star(x, y, spec.star.points, r * ratio, ratio, math.pi / spec.star.points)
+    return star(x, y, spec.star.points, r * ratio**level, ratio, level * math.pi / spec.star.points)
 
 
 def build(spec: PatternSpec) -> list[Polygon]:
