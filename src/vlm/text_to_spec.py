@@ -27,6 +27,11 @@ Rules:
   - Ottoman Iznik: white #f7f3e8, cobalt #1c4e9c, turquoise #2aa5a0, tomato red #c0392b, emerald #1f7a4d
   - Moroccan zellige: white #f3ecdc, black #1a1a1a, green #2e7d4f, blue #1f5fa8, honey yellow #d9a441, brown #7a4a2b
   - Mamluk and Andalusian: gold #c9a227, lapis #1f3b73, deep red #8c2f25, ivory #efe6cf, green #2f6b4f
+  Modern background palettes. Use one only when the request names it, and then use only its colours:
+  - ocean: stone #aba394, sand #d6cbbe, mist #dce3ea, sky #a9d0dc, teal #0e8a92, deep teal #0c4a52, night teal #0a2a2e
+  - sunset: night #0b1a33, dusk blue #1f4e79, haze #8a9baa, peach #f3c79a, orange #f08a3c
+  - earthy: dark olive #2f3a30, olive #4f5a45, sage #7e9473, mustard #c89a3c, burnt orange #d9742b, cream #e8dcc0
+  - colorblock: charcoal #1e2226, crimson #b23a4c, teal #3e7f7d, terracotta #c98159, maroon #6b3a3a, slate #4a535b, sand #d9c08f
   Every colour the request names must be in the palette, as its
   nearest shade from these traditions (gold means saffron, honey or gold, never black).
   Add a colour the request did not name only when fewer than three are named.
