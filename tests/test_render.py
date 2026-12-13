@@ -97,3 +97,19 @@ def test_metallic_draws_metal_lines_and_still_renders():
     assert 'stroke="url(#metal)"' in svg and "<circle" not in svg
     assert ET.fromstring(svg).find(f"{SVG}defs") is not None
     assert render_png(spec).startswith(b"\x89PNG")
+
+
+@pytest.mark.parametrize("extra, mark", [
+    ({"effect": "glazed"}, 'filter="url(#gloss)"'),
+    ({"effect": "relief"}, 'filter="url(#relief)"'),
+    ({"fade": "bottom"}, 'fill="url(#fade)"'),
+    ({"fade": "centre", "effect": "relief", "metallic": True}, 'fill="url(#fade)"'),
+])
+def test_effects_are_off_by_default_and_render_when_asked(extra, mark):
+    data = json.loads(EXAMPLES[0].read_text()) | {"canvas": {"width": 300, "height": 300}}
+    assert mark not in render_svg(PatternSpec.model_validate(data))
+    spec = PatternSpec.model_validate(data | extra)
+    svg = render_svg(spec)
+    assert mark in svg
+    ET.fromstring(svg)
+    assert render_png(spec).startswith(b"\x89PNG")

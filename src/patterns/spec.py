@@ -49,6 +49,8 @@ class PatternSpec(Strict):
     canvas: Canvas
     density: int = Field(default=2, ge=1, le=12)  # stars across the shorter side
     one_colour: bool = False  # draw everything as shades of the third palette colour
+    effect: Literal["glazed", "relief"] | None = None  # a finish: hand-made tiles, or carved lines
+    fade: Literal["top", "bottom", "centre"] | None = None  # where the pattern fades out, to leave room for text
     metallic: bool = False  # polished metal lines with highlights, in shades of the third palette colour
 
     @model_validator(mode="after")

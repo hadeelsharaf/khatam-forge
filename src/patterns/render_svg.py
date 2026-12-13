@@ -5,6 +5,7 @@ Renders every *.json spec in the folder (default: examples) to an .svg beside it
 """
 
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -30,7 +31,7 @@ def _metal_defs(w: int, h: int, base: str) -> str:
              (0.65, _mix(base, 255, 0.25)), (1, _mix(base, 0, 0.25))]
     metal = "".join(f'<stop offset="{at}" stop-color="{colour}"/>' for at, colour in stops)
     return (
-        f'<defs>\n    <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
+        f'<linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
         f'x2="{min(w, h) * 0.45:.0f}" y2="{min(w, h) * 0.45:.0f}" spreadMethod="reflect">{metal}</linearGradient>\n'
         # A soft band of light across the whole image, laid over the fills like a glaze.
         f'    <linearGradient id="glaze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/>'
@@ -38,8 +39,43 @@ def _metal_defs(w: int, h: int, base: str) -> str:
         f'<stop offset="1" stop-color="#000" stop-opacity="0.12"/></linearGradient>\n'
         f'    <radialGradient id="backdrop" cx="50%" cy="40%" r="75%">'
         f'<stop offset="0" stop-color="{_mix(base, 255, 0.88)}"/>'
-        f'<stop offset="1" stop-color="{_mix(base, 255, 0.62)}"/></radialGradient>\n  </defs>\n  '
+        f'<stop offset="1" stop-color="{_mix(base, 255, 0.62)}"/></radialGradient>\n'
     )
+
+
+def _effect_defs(spec: PatternSpec, background: str) -> str:
+    """Filters and gradients for the glazed, relief and fade effects."""
+    k = min(spec.canvas.width, spec.canvas.height) / 1080  # keep the look the same at every size
+    whole = 'x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"'
+    defs = ""
+    if spec.effect == "glazed":
+        defs += (
+            f'<filter id="gloss" {whole}><feTurbulence type="fractalNoise" baseFrequency="{0.02 / k:.4f}" '
+            f'numOctaves="2" seed="3" result="waves"/>'
+            f'<feSpecularLighting in="waves" surfaceScale="{5 * k:.1f}" specularConstant="0.7" specularExponent="22" '
+            f'lighting-color="#ffffff" result="shine"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>'
+            f'<feComposite in="shine" in2="SourceAlpha" operator="in" result="cut"/>'
+            f'<feComposite in="SourceGraphic" in2="cut" operator="arithmetic" k2="1" k3="0.32"/></filter>\n'
+        )
+    if spec.effect == "relief":
+        defs += (
+            f'<filter id="relief" {whole}><feGaussianBlur in="SourceAlpha" stdDeviation="{2.2 * k:.1f}" result="soft"/>'
+            f'<feSpecularLighting in="soft" surfaceScale="{6 * k:.1f}" specularConstant="0.9" specularExponent="16" '
+            f'lighting-color="#ffffff" result="light"><feDistantLight azimuth="225" elevation="50"/></feSpecularLighting>'
+            f'<feComposite in="light" in2="SourceAlpha" operator="in" result="lit"/>'
+            f'<feOffset in="soft" dx="{4 * k:.1f}" dy="{5 * k:.1f}" result="moved"/>'
+            f'<feComponentTransfer in="moved" result="shadow"><feFuncA type="linear" slope="0.4"/></feComponentTransfer>'
+            f'<feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/><feMergeNode in="lit"/></feMerge></filter>\n'
+        )
+    if spec.fade:
+        clear = f'<stop offset="{{}}" stop-color="{background}" stop-opacity="0"/>'
+        solid = f'<stop offset="{{}}" stop-color="{background}" stop-opacity="0.95"/>'
+        defs += {
+            "top": f'<linearGradient id="fade" x2="0" y2="1">{solid.format(0.05)}{clear.format(0.6)}</linearGradient>',
+            "bottom": f'<linearGradient id="fade" x2="0" y2="1">{clear.format(0.4)}{solid.format(0.95)}</linearGradient>',
+            "centre": f'<radialGradient id="fade" r="65%">{solid.format(0.2)}{clear.format(1)}</radialGradient>',
+        }[spec.fade] + "\n"
+    return defs
 
 
 def render_svg(spec: PatternSpec) -> str:
@@ -52,6 +88,9 @@ def render_svg(spec: PatternSpec) -> str:
 
     `metallic` draws everything in the third palette colour: polished metal
     lines with moving highlights on a pale backdrop, with tinted fills.
+
+    `effect` adds a finish: "glazed" (hand-made tiles) or "relief" (carved lines).
+    `fade` lets the pattern fade into the background, to leave room for text.
     """
     w, h = spec.canvas.width, spec.canvas.height
     background, line, *fills = (spec.shaded() if spec.one_colour else spec).palette
@@ -86,6 +125,7 @@ def render_svg(spec: PatternSpec) -> str:
     ]
     if spec.metallic:
         layers.append(f'<rect width="{w}" height="{h}" fill="url(#glaze)"/>')
+    lines = []  # everything drawn on top of the fills
     if spec.line.interlace:
         # Wide straps: a background-coloured band with a thin edge on each side.
         # At every crossing one strap is drawn again on top, so it passes over the other.
@@ -107,25 +147,52 @@ def render_svg(spec: PatternSpec) -> str:
             f'    <g opacity="0.75" stroke-width="{width * 0.5}">{lines}</g>\n  </g>'
         )
         if spec.metallic:  # a soft shadow under the straps lifts them off the surface
-            layers.append(
+            lines.append(
                 f'<g fill="none" stroke="#000000" opacity="0.2" stroke-width="{strap}" stroke-linejoin="round" '
                 f'transform="translate({width * 1.6} {width * 1.6})">\n    {straps}\n  </g>'
             )
-        layers.append(f'<g fill="none" stroke="{band}" stroke-width="{inner}" stroke-linejoin="round">\n    {straps}\n  </g>')
+        lines.append(f'<g fill="none" stroke="{band}" stroke-width="{inner}" stroke-linejoin="round">\n    {straps}\n  </g>')
         if spec.metallic:
-            layers.append(shine(straps))
-        layers += [
+            lines.append(shine(straps))
+        lines += [
             f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {edges}\n  </g>',
             f'<g fill="none" stroke="{band}" stroke-width="{inner}" stroke-linejoin="round" '
             f'stroke-linecap="{"butt" if spec.metallic else "round"}">\n    {middles}\n  </g>',
         ]
         if spec.metallic:
-            layers.append(shine(middles))
+            lines.append(shine(middles))
+
+    if spec.effect == "glazed":
+        # Hand-made tiles: every piece a little lighter or darker than its neighbours, under a wavy shine.
+        dice = random.Random(0)
+        pieces = [petals(spec, x, y, r) for x, y, r, _ in places] + fillers
+        pieces += [centre(spec, x, y, r, level) for x, y, r, _ in places for level in (1, 2)]
+        tones = "".join(
+            f'<polygon fill="{"#fff" if (tone := dice.uniform(-1, 1)) > 0 else "#000"}" fill-opacity="{abs(tone) * 0.22:.3f}" '
+            f'points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in piece)}"/>'
+            for piece in pieces
+        )
+        ground = f'<rect width="{w}" height="{h}" fill="{background}"/>'
+        layers = [f'<g filter="url(#gloss)">\n  {ground}\n  ' + "\n  ".join(layers) + f"\n  <g>{tones}</g>\n  </g>"]
+        if not lines:  # draw the lines again on top, so the shine does not wash them out
+            straps = f"{outlines}\n    {centres}\n    {cores}"
+            lines = [f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {straps}\n  </g>']
+    if spec.effect == "relief":
+        # Carved look: the lines stand up from the surface, lit from the upper left.
+        if not lines:
+            straps = f"{outlines}\n    {centres}\n    {cores}"
+            lines = [f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {straps}\n  </g>']
+        lines = ['<g filter="url(#relief)">\n  ' + "\n  ".join(lines) + "\n  </g>"]
+    layers += lines
+    if spec.fade:
+        layers.append(f'<rect width="{w}" height="{h}" fill="url(#fade)"/>')
+    plain = background if background.startswith("#") else _mix(base, 255, 0.8)
+    defs = (_metal_defs(w, h, base) if spec.metallic else "") + _effect_defs(spec, plain[:7])
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
         f'viewBox="0 0 {w} {h}">\n'
-        f"  {_metal_defs(w, h, base) if spec.metallic else ''}"
+        f"  {'<defs>' + defs + '</defs>' if defs else ''}\n  "
         f'<rect width="{w}" height="{h}" fill="{background}"/>\n  '
         + "\n  ".join(layers)
         + "\n</svg>\n"

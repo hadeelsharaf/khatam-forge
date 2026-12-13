@@ -52,7 +52,7 @@ Each phase is small and ends with something you can show.
 - Phase 1, geometry engine: done.
 - Phase 2, text to pattern: done. 20/20 valid specs with qwen/qwen4-35b-a3b. Also added: traditional and modern named palettes, output size presets, PNG export, a density setting.
 - Phase 3, photo to pattern: done. On 20 labelled images, Gemini read 20/20 star counts, Qwen 15/20, the free NVIDIA model 10/20. Gemini cost about $0.69 for the run; the others cost under one cent.
-- Detail roadmap (below): steps 1 to 6 done. Next is phase 4.
+- Detail roadmap (below): steps 1 to 9 done. Next is phase 4.
 
 ## Detail roadmap
 
@@ -64,6 +64,9 @@ Goal: move from simple stars towards the richness of real tilework: many small i
 4. **Finer rosette detail.** Smaller stars and shapes nested inside the large ones.
 5. **One-colour option.** Every part of the pattern is a shade of one chosen colour, lighter or darker, with different levels of transparency. It reuses the per-shape colours of step 1.
 6. **Metallic effect.** Woven straps drawn as polished metal rods with highlights and soft shadows, in shades of one colour on a pale background. Dark backgrounds and glowing light points were tried and dropped after review.
+7. **Glazed tile effect.** Every piece is a little lighter or darker than its neighbours, under a wavy shine, like hand-made zellige.
+8. **Carved relief effect.** The lines stand up from the surface, with light from the upper left and a soft shadow.
+9. **Fade.** The pattern fades into the background at the top, the bottom or the centre, to leave room for text on posts.
 
 Out of scope: 3D carved vaults (muqarnas).
 

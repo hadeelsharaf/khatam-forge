@@ -43,6 +43,10 @@ Rules:
   Fill the other places with colours from the same tradition or named palette.
   Keep strong contrast between the line and the colours beside it.
 - "khatam" means an 8-point star on the square tiling.
+- "effect" is null unless the request asks for a finish: "glazed" for glazed, ceramic, shiny or
+  hand-made tiles; "relief" for carved, raised, embossed or 3D lines.
+- "fade" is null unless the request asks for room for text or a fading pattern: "top", "bottom" or
+  "centre" is the part of the image that fades out.
 - Set "metallic" to true only when the request asks for a metallic, metal, silver, chrome or steel look.
   It draws polished metal lines with highlights in shades of the third palette colour (use a grey
   there for silver), on a pale background, and it looks best with interlace.

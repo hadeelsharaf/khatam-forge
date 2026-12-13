@@ -43,6 +43,9 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 - **Colours:** up to six colours, one for each kind of shape. Name your own colours, a tradition (Persian, Ottoman Iznik, Moroccan zellige, Mamluk) or a named palette: `ocean`, `sunset`, `earthy`, `colorblock`, `forest`, `golden`, `meadow`, `latte`, `veggie`.
 - **One colour:** say "in one colour" and name the colour. Every part is then a shade of it, at different levels of transparency.
 - **Metallic:** say "metallic" and name a colour, for example "metallic olive". The lines turn to polished metal in that colour, with highlights, on a pale background.
+- **Glazed tiles:** say "glazed" or "ceramic". Every piece gets its own tone and a soft shine, like hand-made tiles.
+- **Carved relief:** say "carved" or "raised". The lines stand up from the surface with light and shadow.
+- **Fade:** say "leave room for text at the bottom" (or top, or centre). The pattern fades out there.
 - **Density:** how many stars fit across the shorter side, from 1 (bold) to 12 (fine).
 
 ## Output sizes
@@ -68,7 +71,7 @@ Models are called through OpenRouter. The default is `qwen/qwen4-35b-a3b`, which
 | 1. Geometry engine | Done |
 | 2. Text to pattern | Done |
 | 3. Photo to pattern | Done |
-| Detail roadmap: colours per shape, gap filling, woven straps, finer rosettes, one colour, metallic | Done |
+| Detail roadmap: colours per shape, gap filling, woven straps, finer rosettes, one colour, metallic, glazed, relief, fade | Done |
 | 4. Critic loop | Not started |
 | 5. Polish | Not started |
 
