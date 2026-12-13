@@ -84,6 +84,10 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 
 Models are called through OpenRouter. The default is `qwen/qwen4-35b-a3b`, which is cheap and gave 20 valid specs out of 20 test prompts. For photos, `google/gemini-4-hydrogen` read the star count correctly on 20 of 20 test images, the default model on 15 and the free NVIDIA model on 10. Gemini costs about 3.5 cents for each photo. Results are in `eval/results`.
 
+## Critic loop
+
+A second model can look at the drawn image, give it a score from 1 to 10 and suggest a better spec. The loop repeats this up to three times. The code is in `src/vlm/critic.py`, and `eval/critic_eval.py` measures whether the scores really go up and what it costs.
+
 ## Status
 
 | Phase | State |
@@ -92,7 +96,7 @@ Models are called through OpenRouter. The default is `qwen/qwen4-35b-a3b`, which
 | 2. Text to pattern | Done |
 | 3. Photo to pattern | Done |
 | Detail roadmap: colours per shape, gap filling, woven straps, finer rosettes, one colour, metallic, glazed, relief, fade | Done |
-| 4. Critic loop | Not started |
+| 4. Critic loop | Built and tested. The scored run with the paid critic model is still to do |
 | 5. Polish | Not started |
 
 See `PLAN.md` for the plan and `docs/ARCHITECTURE.md` for how the code is built.
