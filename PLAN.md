@@ -1,0 +1,112 @@
+# khatam-forge: Islamic pattern generator with a VLM
+
+Project plan, 2026-12-12.
+
+## Goal
+
+A small Python project that draws Islamic geometric ornaments as clean SVG. A vision language model (VLM) on OpenRouter helps choose the design: it reads a photo of a real tile, writes a design from a text prompt, or critiques a drawing. Python always does the drawing.
+
+It joins craft (Islamic ornament drawing) with engineering (LLM structured output, evaluation, cost control).
+
+## Main idea: the model chooses, Python draws
+
+Models are weak at exact geometry. So the model never writes SVG. It writes a small JSON spec. Python checks the spec and draws it.
+
+```mermaid
+flowchart LR
+  A[Text prompt] --> M[VLM on OpenRouter]
+  B[Tile photo] --> M
+  M --> S[JSON spec]
+  S --> V[Validate with pydantic]
+  V --> G[Geometry engine]
+  G --> SVG[SVG output]
+  SVG --> P[PNG render]
+  P --> C[VLM critic]
+  C -->|spec changes| S
+```
+
+Example spec:
+
+```json
+{
+  "tiling": "square",
+  "star": {"points": 8, "inner_ratio": 0.62},
+  "line": {"width": 1.6, "interlace": false},
+  "palette": ["#1f3a3d", "#c2a46b", "#b5735a"],
+  "canvas": {"width": 1280, "height": 320}
+}
+```
+
+## Phases
+
+Each phase is small and ends with something you can show.
+
+1. **Geometry engine, no AI.** Spec to SVG for 8-point stars on a square grid, and 6 and 12-point stars on a hexagonal grid. Done when 5 example specs render and the spec checks have unit tests.
+2. **Text to pattern.** The model writes a spec from a sentence like "calm 10-point star, muted blues". Retry once if the spec is not valid. Done when you can report the valid-spec rate on 20 prompts.
+3. **Photo to pattern.** The VLM reads a tile photo and writes a spec. Done when 3 models are compared on 10 to 20 labelled photos, with accuracy and cost.
+4. **Critic loop.** Render to PNG, ask a VLM to score it and suggest spec changes, up to 3 rounds. Done when you can show whether scores really go up, and what it costs.
+5. **Polish.** README with a gallery, a short demo, and a Medium article about the evaluation.
+
+## Status (2026-12-13)
+
+- Phase 1, geometry engine: done.
+- Phase 2, text to pattern: done. 20/20 valid specs with qwen/qwen4-35b-a3b. Also added: traditional and modern named palettes, output size presets, PNG export, a density setting.
+- Phase 3, photo to pattern: done. On 20 labelled images, Gemini read 20/20 star counts, Qwen 15/20, the free NVIDIA model 10/20. Gemini cost about $0.69 for the run; the others cost under one cent.
+- Detail roadmap (below): in progress. It comes before phase 4.
+
+## Detail roadmap
+
+Goal: move from simple stars towards the richness of real tilework: many small interlocking shapes, several colours, woven straps. Each step ends with before and after images.
+
+1. **A colour for each kind of shape.** Petals, centre stars and alternating stars each take their own colour from a palette of up to six.
+2. **Polygons in contact (Hankin's method).** Lines grow from the middle of each edge of a base tiling until they meet. One method gives most classic patterns, and opens 10 and 16-point stars and line lattices.
+3. **True woven straps.** Lines become wide bands that pass over and under each other.
+4. **Finer rosette detail.** Smaller stars and shapes nested inside the large ones.
+
+Out of scope: 3D carved vaults (muqarnas).
+
+## Models to compare
+
+Prices from OpenRouter's model list on 2026-12-12, per million tokens (input / output). Quality is not known yet; phase 3 tests it.
+
+| Role | Model | Price |
+|---|---|---|
+| Building and text to pattern | qwen/qwen4-35b-a3b | $0.02 / $0.14 |
+| Free option | nvidia/nemotron-3.5-super-vl:free | free |
+| Reading photos | google/gemini-4-hydrogen | $1.50 / $7.50 |
+| Critic | openai/gpt-6.2-sol | $2 / $10 |
+
+Use a different model as the critic than the one that made the spec, so it does not just approve its own work.
+
+## Evaluation
+
+- **Photo to pattern:** label each photo (star points, symmetry, tiling). Score exact matches per field.
+- **Text to pattern:** valid-spec rate, and whether the spec follows the prompt.
+- **Critic loop:** score per round, plus own judgment on 10 before-and-after pairs.
+- **Cost and speed:** cost and time per call for each model.
+
+## Repo layout
+
+```
+khatam-forge/
+  src/patterns/   spec.py, geometry.py, render_svg.py, render_png.py
+  src/vlm/        client.py (OpenRouter), text_to_spec.py, photo_to_spec.py, critic.py, prompts/
+  eval/           photos/, labels.csv, run_eval.py, results/
+  examples/       specs and SVG gallery
+  tests/
+```
+
+The OpenRouter API works with the OpenAI Python SDK by changing the base URL, so the client stays small.
+
+## Risks
+
+- **Photo rights:** use own photos, or openly licensed ones with credit.
+- **Models miscount star points:** keep the spec small, and check it before drawing.
+- **API key:** keep it in an environment variable, never in the repo.
+- **Cost:** set a spending limit on the OpenRouter key.
+
+## Decisions
+
+- **Start simple:** 8-point star (khatam) on a square grid, then 6 and 12-point stars on a hexagonal grid. Persian girih (10-fold, with pentagon shapes) comes after phase 4.
+- **Test photos:** openly licensed photos from Wikimedia Commons, with credit in the repo, plus synthetic test images drawn by the engine, where the right answer is known exactly.
+- **Repo name:** khatam-forge. Khatam is the 8-point star the project starts with.
