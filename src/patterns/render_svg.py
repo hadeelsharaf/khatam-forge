@@ -5,6 +5,7 @@ Renders every *.json spec in the folder (default: examples) to an .svg beside it
 """
 
 import json
+import math
 import random
 import sys
 from pathlib import Path
@@ -91,6 +92,7 @@ def render_svg(spec: PatternSpec) -> str:
 
     `effect` adds a finish: "glazed" (hand-made tiles) or "relief" (carved lines).
     `fade` lets the pattern fade into the background, to leave room for text.
+    `frame` draws one unit: the pattern cut to a hexagon, octagon or circle, with a border.
     """
     w, h = spec.canvas.width, spec.canvas.height
     background, line, *fills = (spec.shaded() if spec.one_colour else spec).palette
@@ -188,6 +190,22 @@ def render_svg(spec: PatternSpec) -> str:
         layers.append(f'<rect width="{w}" height="{h}" fill="url(#fade)"/>')
     plain = background if background.startswith("#") else _mix(base, 255, 0.8)
     defs = (_metal_defs(w, h, base) if spec.metallic else "") + _effect_defs(spec, plain[:7])
+    if spec.frame:
+        # One unit: move the star nearest the middle to the exact middle, then cut the pattern to the frame.
+        # The pattern is scaled so the frame's sides pass through the centres of a ring of stars.
+        x, y = min(((x, y) for x, y, r, _ in places if r == places[0][2]), key=lambda p: math.dist(p, (w / 2, h / 2)))
+        radius = 0.46 * min(w, h)
+        sides, turn = {"hexagon": (6, 90), "octagon": (8, 22.5), "circle": (0, 0)}[spec.frame]
+        corners = [(w / 2 + radius * math.cos(math.radians(turn + i * 360 / sides)),
+                    h / 2 + radius * math.sin(math.radians(turn + i * 360 / sides))) for i in range(sides)]
+        reach = radius * math.cos(math.pi / sides) if sides else radius
+        zoom = reach / (max(1, spec.density // 2) * 2 * places[0][2])
+        shape = _polygon(corners)[:-2] if sides else f'<circle cx="{w / 2}" cy="{h / 2}" r="{radius:.1f}"'
+        defs += f'<clipPath id="frame">{shape}/></clipPath>\n'
+        layers = [
+            f'<g clip-path="url(#frame)"><g transform="translate({w / 2} {h / 2}) scale({zoom:.4f}) translate({-x:.1f} {-y:.1f})">\n  ' + "\n  ".join(layers) + "\n  </g></g>",
+            f'{shape} fill="none" stroke="{line}" stroke-width="{3 * spec.line.width}" stroke-linejoin="round"/>',
+        ]
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '

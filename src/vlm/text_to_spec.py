@@ -50,6 +50,10 @@ Rules:
   hand-made tiles; "relief" for carved, raised, embossed or 3D lines.
 - "fade" is null unless the request asks for room for text or a fading pattern: "top", "bottom" or
   "centre" is the part of the image that fades out.
+- "frame" is null unless the request asks for a single unit, motif, medallion, ornament, logo or
+  icon, or names the shape: "hexagon", "octagon" or "circle". The pattern is then cut to that shape.
+  Use a square canvas and density 2 with it, and a shape that fits the star: hexagon for 6 and 12
+  points, octagon for 8 and 16, circle for 10.
 - Set "metallic" to true only when the request asks for a metallic, metal, silver, chrome or steel look.
   It draws polished metal lines with highlights in shades of the third palette colour (use a grey
   there for silver), on a pale background, and it looks best with interlace.

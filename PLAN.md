@@ -79,6 +79,7 @@ Goal: move from simple stars towards the richness of real tilework: many small i
 7. **Glazed tile effect.** Every piece is a little lighter or darker than its neighbours, under a wavy shine, like hand-made zellige.
 8. **Carved relief effect.** The lines stand up from the surface, with light from the upper left and a soft shadow.
 9. **Fade.** The pattern fades into the background at the top, the bottom or the centre, to leave room for text on posts.
+10. **Single unit in a frame.** One piece of the pattern cut to a hexagon, octagon or circle, with a border, for logos, icons and ornaments. Still to do for units: a lines-only style with thick lines, and the star-and-hexagon lattice from Hadeel's reference image.
 
 Out of scope: 3D carved vaults (muqarnas).
 

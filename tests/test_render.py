@@ -113,3 +113,15 @@ def test_effects_are_off_by_default_and_render_when_asked(extra, mark):
     assert mark in svg
     ET.fromstring(svg)
     assert render_png(spec).startswith(b"\x89PNG")
+
+
+@pytest.mark.parametrize("frame, border", [("hexagon", "<polygon"), ("octagon", "<polygon"), ("circle", "<circle")])
+def test_frame_cuts_the_pattern_to_one_unit_with_a_border(frame, border):
+    data = json.loads(EXAMPLES[0].read_text()) | {"canvas": {"width": 300, "height": 300}}
+    assert "clip-path" not in render_svg(PatternSpec.model_validate(data))
+    spec = PatternSpec.model_validate(data | {"frame": frame})
+    svg = render_svg(spec)
+    assert 'clip-path="url(#frame)"' in svg
+    assert svg.rstrip().splitlines()[-2].strip().startswith(border)  # the border is drawn last, on top
+    ET.fromstring(svg)
+    assert render_png(spec).startswith(b"\x89PNG")

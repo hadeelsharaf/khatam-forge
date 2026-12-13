@@ -79,6 +79,7 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 - **Glazed tiles:** say "glazed" or "ceramic". Every piece gets its own tone and a soft shine, like hand-made tiles.
 - **Carved relief:** say "carved" or "raised". The lines stand up from the surface with light and shadow.
 - **Fade:** say "leave room for text at the bottom" (or top, or centre). The pattern fades out there.
+- **Single unit:** say "a single hexagon unit" (or octagon, or circle). You get one piece of the pattern cut to that shape, with a border, for a logo, an icon or an ornament.
 - **Density:** how many stars fit across the shorter side, from 1 (bold) to 12 (fine).
 
 ## Output sizes
