@@ -99,8 +99,7 @@ def free_tips(spec: PatternSpec) -> list[int]:
         return []  # the small star already fills the gap
     if spec.tiling == "rhombic":
         return [i for i in range(n) if i not in (0, 2, 5, 7)]
-    neighbours = 4 if spec.tiling == "square" else 6
-    return [i for i in range(n) if i % (n // neighbours)]
+    return [i for i in range(n) if i % (n // 6)]  # hex: six neighbours
 
 
 def _meet(a, b) -> tuple[float, Point] | None:

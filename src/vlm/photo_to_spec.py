@@ -15,7 +15,7 @@ INSTRUCTION = (
 
 def photo_to_spec(photo: Path, complete: Complete, retries: int = 1) -> tuple[PatternSpec | None, int]:
     """Return the spec (None if it is still invalid) and how many model calls it took."""
-    kind = "png" if photo.suffix == ".png" else "jpeg"
+    kind = "png" if photo.suffix.lower() == ".png" else "jpeg"
     data = base64.b64encode(photo.read_bytes()).decode()
     content = [
         {"type": "text", "text": INSTRUCTION},

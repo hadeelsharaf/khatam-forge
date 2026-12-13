@@ -21,7 +21,7 @@ METAL_FILLS = ["#ffffff1f", "#ffffff38", "#ffffff0d", "#00000059"]  # greys over
 
 
 def _metal_defs(w: int, h: int) -> str:
-    """Brushed silver for the lines, a dark backdrop, and a soft blur for the lights."""
+    """Brushed silver for the lines, a dark backdrop, and a soft glow for the lights."""
     stops = [(0, "#5d6168"), (0.3, "#e9ecf0"), (0.45, "#ffffff"), (0.6, "#aeb3bb"), (1, "#3f4349")]
     silver = "".join(f'<stop offset="{at}" stop-color="{colour}"/>' for at, colour in stops)
     return (
@@ -29,8 +29,9 @@ def _metal_defs(w: int, h: int) -> str:
         f'x2="{min(w, h) * 0.3:.0f}" y2="{min(w, h) * 0.3:.0f}" spreadMethod="reflect">{silver}</linearGradient>\n'
         f'    <radialGradient id="dark" cx="50%" cy="40%" r="75%">'
         f'<stop offset="0" stop-color="#3a3d43"/><stop offset="1" stop-color="#0c0d0f"/></radialGradient>\n'
-        f'    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%">'
-        f'<feGaussianBlur stdDeviation="{min(w, h) / 250:.1f}"/></filter>\n  </defs>\n  '
+        # A gradient per dot, not a blur filter: blurring a 4K canvas takes minutes.
+        f'    <radialGradient id="glow"><stop offset="0.25" stop-color="#ffffff"/>'
+        f'<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>\n  </defs>\n  '
     )
 
 
@@ -92,8 +93,8 @@ def render_svg(spec: PatternSpec) -> str:
         ]
 
     if spec.metallic:
-        lights = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r / 14:.2f}"/>' for x, y, r, _ in places)
-        layers.append(f'<g fill="#ffffff" filter="url(#glow)">{lights}</g>')
+        lights = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r / 6:.2f}"/>' for x, y, r, _ in places)
+        layers.append(f'<g fill="url(#glow)">{lights}</g>')
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '

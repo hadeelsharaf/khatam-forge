@@ -24,4 +24,5 @@ def complete(system: str, messages: list[dict], model: str = DEFAULT_MODEL) -> s
         temperature=0,  # same prompt, same spec
         messages=[{"role": "system", "content": system}, *messages],
     )
-    return response.choices[0].message.content or ""
+    # OpenRouter can answer with an error and no choices; an empty reply lets the caller retry.
+    return response.choices[0].message.content or "" if response.choices else ""

@@ -79,6 +79,8 @@ def text_to_spec(prompt: str | list, complete: Complete, retries: int = 1) -> tu
 if __name__ == "__main__":
     from vlm.client import complete
 
+    if len(sys.argv) < 2 or set(sys.argv[2:]) - set(SIZES):
+        sys.exit(f'Usage: python -m vlm.text_to_spec "prompt" [size ...]\nSizes: {", ".join(SIZES)}')
     spec, _ = text_to_spec(sys.argv[1], complete)
     if spec is None:
         sys.exit("The model did not give a valid spec.")
