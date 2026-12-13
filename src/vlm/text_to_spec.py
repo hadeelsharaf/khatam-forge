@@ -58,7 +58,7 @@ Rules:
 - density is how many stars fit across the shorter side. Use 2 for a bold tile and
   4 to 6 for backgrounds, wallpapers and covers; when unsure, use 4.
 - inner_ratio near 0.3 gives sharp, thin points; near 0.9 gives a soft, round star.
-  Use wide stars, about 0.8, unless the request asks for sharp, thin, spiky or delicate points.
+  Use wide stars, about 0.88, unless the request asks for sharp, thin, spiky or delicate points.
 """
 
 # complete(system, messages) -> reply text. See vlm.client.complete.
