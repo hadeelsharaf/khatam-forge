@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from .geometry import Polygon, centre, gaps, petals, placements
+from .geometry import Polygon, centre, gaps, petals, placements, weave
 from .spec import PatternSpec
 
 
@@ -38,21 +38,30 @@ def render_svg(spec: PatternSpec) -> str:
     outlines += "".join("\n    " + _polygon(shape) for shape in fillers)
     coloured += "".join("\n    " + _polygon(shape, petal_fills[-1]) for shape in fillers)
     width = spec.line.width
+    strap = width * (5 if spec.line.interlace else 1)
+    inner = width * 3
 
     layers = [
-        f'<g stroke="{line}" stroke-width="{width * (3 if spec.line.interlace else 1)}" '
-        f'stroke-linejoin="round">\n    {coloured}\n  </g>'
+        f'<g stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {coloured}\n  </g>',
+        f'<g fill="{centre_fill}" stroke="{line}" stroke-width="{strap}" '
+        f'stroke-linejoin="round">\n    {centres}\n  </g>',
     ]
     if spec.line.interlace:
-        # A thin background-coloured line inside the thick one reads as a woven strap.
-        layers.append(
-            f'<g fill="none" stroke="{background}" stroke-width="{width}" '
-            f'stroke-linejoin="round">\n    {outlines}\n  </g>'
+        # Wide straps: a background-coloured band with a thin edge on each side.
+        # At every crossing one strap is drawn again on top, so it passes over the other.
+        shapes = [petals(spec, x, y, r) for x, y, r, _ in places] + fillers
+        shapes += [centre(spec, x, y, r) for x, y, r, _ in places]
+        bridges = "\n    ".join(
+            '<polyline points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in piece) + '"/>'
+            for piece in weave(shapes, 1.5 * strap)
         )
-    layers.append(
-        f'<g fill="{centre_fill}" stroke="{line}" stroke-width="{width}" '
-        f'stroke-linejoin="round">\n    {centres}\n  </g>'
-    )
+        layers += [
+            f'<g fill="none" stroke="{background}" stroke-width="{inner}" '
+            f'stroke-linejoin="round">\n    {outlines}\n    {centres}\n  </g>',
+            f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {bridges}\n  </g>',
+            f'<g fill="none" stroke="{background}" stroke-width="{inner}" stroke-linejoin="round" '
+            f'stroke-linecap="round">\n    {bridges}\n  </g>',
+        ]
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '

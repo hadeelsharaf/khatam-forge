@@ -7,6 +7,7 @@ Hankin's "polygons in contact" method; it fills the gaps with small stars and ki
 """
 
 import math
+from collections import defaultdict
 from collections.abc import Iterator
 
 from .spec import PatternSpec
@@ -162,3 +163,70 @@ def gaps(spec: PatternSpec) -> list[Polygon]:
         if ray == start and len(shape) >= 6:
             shapes.append(shape)
     return shapes
+
+
+def weave(shapes: list[Polygon], reach: float) -> list[Polygon]:
+    """Short pieces of line, one per crossing, to draw on top of everything else.
+
+    Where four lines meet, two straps cross: opposite lines belong to the same
+    strap. Following each strap from crossing to crossing, it goes over, then
+    under, then over. The pieces returned are the "over" parts.
+    """
+    def key(p: Point) -> tuple[int, int]:
+        return round(p[0] * 2), round(p[1] * 2)
+
+    segments = [(a, b) for s in shapes for a, b in zip(s, s[1:] + s[:1]) if key(a) != key(b)]
+    at = defaultdict(list)  # vertex -> the segments that end there
+    for i, (a, b) in enumerate(segments):
+        at[key(a)].append(i)
+        at[key(b)].append(i)
+
+    def far(i: int, k: tuple[int, int]) -> Point:
+        a, b = segments[i]
+        return b if key(a) == k else a
+
+    def near(i: int, k: tuple[int, int]) -> Point:
+        a, b = segments[i]
+        return a if key(a) == k else b
+
+    strap = {}  # (crossing, segment) -> 0 or 1, which of the two straps it is part of
+    for k, here in at.items():
+        if len(here) == 4:
+            x, y = near(here[0], k)
+            here.sort(key=lambda i: math.atan2(far(i, k)[1] - y, far(i, k)[0] - x))
+            strap.update({(k, i): position % 2 for position, i in enumerate(here)})
+
+    def next_crossing(k, i):
+        """Follow a line round plain corners until it reaches another crossing."""
+        for _ in range(len(segments)):
+            k = key(far(i, k))
+            if len(at[k]) == 4:
+                return k, i
+            if len(at[k]) != 2:
+                return None
+            i = at[k][0] if at[k][1] == i else at[k][1]
+
+    over = {}  # crossing -> the strap on top
+    for start in (k for k, here in at.items() if len(here) == 4):
+        if start in over:
+            continue
+        over[start] = 0
+        todo = [start]
+        while todo:
+            k = todo.pop()
+            for i in at[k]:
+                found = next_crossing(k, i)
+                if found and found[0] not in over:
+                    on_top = strap[k, i] == over[k]
+                    over[found[0]] = strap[found] ^ 1 if on_top else strap[found]
+                    todo.append(found[0])
+
+    pieces = []
+    for k, top in over.items():
+        ends = []
+        for i in (i for i in at[k] if strap[k, i] == top):
+            (x, y), (fx, fy) = near(i, k), far(i, k)
+            share = min(reach / math.dist((x, y), (fx, fy)), 0.45)
+            ends.append((x + (fx - x) * share, y + (fy - y) * share))
+        pieces.append([ends[0], near(at[k][0], k), ends[1]])
+    return pieces

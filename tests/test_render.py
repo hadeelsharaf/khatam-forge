@@ -72,3 +72,13 @@ def test_gaps_between_stars_are_filled_with_closed_shapes(tiling, points, corner
 
 def test_six_point_stars_leave_no_gaps_to_fill():
     assert gaps(PatternSpec.model_validate(json.loads(EXAMPLES[0].read_text()) | {"density": 3})) == []
+
+
+def test_interlace_draws_one_strap_over_the_other_at_each_crossing():
+    data = json.loads(EXAMPLES[0].read_text()) | {"density": 3}
+    flat = render_svg(PatternSpec.model_validate(data | {"line": {"width": 2, "interlace": False}}))
+    woven = ET.fromstring(render_svg(PatternSpec.model_validate(data | {"line": {"width": 2, "interlace": True}})))
+    bridges = woven.findall(f".//{SVG}polyline")
+    assert "<polyline" not in flat
+    assert bridges
+    assert all(len(b.get("points").split()) == 3 for b in bridges)
