@@ -53,7 +53,7 @@ Each phase is small and ends with something you can show.
 - Phase 2, text to pattern: done. 20/20 valid specs with qwen/qwen4-35b-a3b. Also added: traditional and modern named palettes, output size presets, PNG export, a density setting.
 - Phase 3, photo to pattern: done. On 20 labelled images, Gemini read 20/20 star counts, Qwen 15/20, the free NVIDIA model 10/20. Gemini cost about $0.69 for the run; the others cost under one cent.
 - Detail roadmap (below): steps 1 to 9 done.
-- Phase 4, critic loop: code and tests done (`src/vlm/critic.py`, `eval/critic_eval.py`). The paid eval run has not been done yet.
+- Phase 4, critic loop: code and tests done (`src/vlm/critic.py`, `eval/critic_eval.py`). On 10 prompts with openai/gpt-6-luna as the critic, the mean score went from 5.4 to 7.8. It went up on 8 prompts and down on none, and the whole run cost $0.02. By eye, 7 of the 10 final images follow the prompt clearly better, mostly in colour. The first critic choice, openai/gpt-6.2-sol, was dropped as too costly.
 
 ## Detail roadmap
 
@@ -80,7 +80,7 @@ Prices from OpenRouter's model list on 2026-12-12, per million tokens (input / o
 | Building and text to pattern | qwen/qwen4-35b-a3b | $0.02 / $0.14 |
 | Free option | nvidia/nemotron-3.5-super-vl:free | free |
 | Reading photos | google/gemini-4-hydrogen | $1.50 / $7.50 |
-| Critic | openai/gpt-6.2-sol | $2 / $10 |
+| Critic | openai/gpt-6-luna | $0.10 / $0.50 |
 
 Use a different model as the critic than the one that made the spec, so it does not just approve its own work.
 

@@ -9,7 +9,7 @@ Islamic geometric pattern generator. A VLM writes a small JSON spec; Python vali
 - Prompt to SVG and PNG in every output size: `.venv\Scripts\python -m vlm.text_to_spec "calm khatam in turquoise and gold"`
 - Text-to-pattern eval (needs the key in `.env`): `.venv\Scripts\python eval\run_eval.py`
 - Photo-to-pattern eval (about $0.70 with the default three models; pass model names to run fewer): `.venv\Scripts\python eval\photo_eval.py`
-- Critic-loop eval (paid critic model, under $1; ask first): `.venv\Scripts\python eval\critic_eval.py`
+- Critic-loop eval (about 2 cents): `.venv\Scripts\python eval\critic_eval.py`
 - Test: `.venv\Scripts\python -m pytest`
 
 ## Rules

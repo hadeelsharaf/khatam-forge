@@ -20,7 +20,7 @@ from vlm.client import complete
 from vlm.critic import refine
 from vlm.text_to_spec import text_to_spec
 
-CRITIC = "openai/gpt-6.2-sol"
+CRITIC = "openai/gpt-6-luna"
 
 PAGE = """<!doctype html>
 <meta charset="utf-8">
