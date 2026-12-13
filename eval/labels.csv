@@ -1,0 +1,21 @@
+file,points,tiling,interlace,title,author,license,source
+photo_01.jpg,8,square,,Alhambra wall 07 (7005708199).jpg,michael clarke stuff,CC BY-SA 2.0,https://commons.wikimedia.org/wiki/File:Alhambra_wall_07_(7005708199).jpg
+photo_02.jpg,8,square,,"Cairo, wikala di al-ghouri 08.JPG",Sailko,CC BY 3.0,"https://commons.wikimedia.org/wiki/File:Cairo,_wikala_di_al-ghouri_08.JPG"
+photo_03.jpg,8,square,,Luster Star-Shaped Tile MET sf40-181-1a.jpg,Metropolitan Museum of Art,CC0,https://commons.wikimedia.org/wiki/File:Luster_Star-Shaped_Tile_MET_sf40-181-1a.jpg
+photo_04.jpg,8,square,,Star-Shaped Tile MET 22.193.2.jpg,Metropolitan Museum of Art,CC0,https://commons.wikimedia.org/wiki/File:Star-Shaped_Tile_MET_22.193.2.jpg
+photo_05.jpg,8,square,,Star-Shaped Tile MET DP231239.jpg,Metropolitan Museum of Art,CC0,https://commons.wikimedia.org/wiki/File:Star-Shaped_Tile_MET_DP231239.jpg
+photo_06.jpg,6,hex,,Citadelle d'Alep - motif circulaire.jpg,Eusebius,CC BY 3.0,https://commons.wikimedia.org/wiki/File:Citadelle_d%27Alep_-_motif_circulaire.jpg
+photo_07.jpg,6,hex,,"Six-pointed star, Iran, early 13th century AD, stone-paste painted overglaze with luster - Freer Gallery of Art - DSC05288.JPG",Daderot,CC0,"https://commons.wikimedia.org/wiki/File:Six-pointed_star,_Iran,_early_13th_century_AD,_stone-paste_painted_overglaze_with_luster_-_Freer_Gallery_of_Art_-_DSC05288.JPG"
+photo_08.jpg,6,hex,,"Tile (Iran), 13th century (CH 18453577).jpg","Cooper Hewitt, Smithsonian Design Museum",Public domain,"https://commons.wikimedia.org/wiki/File:Tile_(Iran),_13th_century_(CH_18453577).jpg"
+photo_09.jpg,6,hex,,Star- and Hexagonal-Tile Panel MET wb-37.40.26.jpeg,Metropolitan Museum of Art,CC0,https://commons.wikimedia.org/wiki/File:Star-_and_Hexagonal-Tile_Panel_MET_wb-37.40.26.jpeg
+photo_10.jpg,12,hex,,"Iran o asia centrale, stella a 12 punte, dinastia timuride, xv secolo.jpg",Sailko,CC BY 3.0,"https://commons.wikimedia.org/wiki/File:Iran_o_asia_centrale,_stella_a_12_punte,_dinastia_timuride,_xv_secolo.jpg"
+photo_11.jpg,12,hex,,Twelve-Pointed Star-Shaped Tile MET 17.143.1.jpg,Metropolitan Museum of Art,CC0,https://commons.wikimedia.org/wiki/File:Twelve-Pointed_Star-Shaped_Tile_MET_17.143.1.jpg
+synth_01.png,8,square,false,drawn by the engine,khatam-forge,,
+synth_02.png,8,square,true,drawn by the engine,khatam-forge,,
+synth_03.png,8,square,false,drawn by the engine,khatam-forge,,
+synth_04.png,6,hex,false,drawn by the engine,khatam-forge,,
+synth_05.png,6,hex,true,drawn by the engine,khatam-forge,,
+synth_06.png,6,hex,false,drawn by the engine,khatam-forge,,
+synth_07.png,12,hex,false,drawn by the engine,khatam-forge,,
+synth_08.png,12,hex,true,drawn by the engine,khatam-forge,,
+synth_09.png,12,hex,false,drawn by the engine,khatam-forge,,

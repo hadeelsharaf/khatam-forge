@@ -46,7 +46,7 @@ def parse_spec(reply: str) -> PatternSpec:
     return PatternSpec.model_validate_json(reply[reply.find("{") : reply.rfind("}") + 1])
 
 
-def text_to_spec(prompt: str, complete: Complete, retries: int = 1) -> tuple[PatternSpec | None, int]:
+def text_to_spec(prompt: str | list, complete: Complete, retries: int = 1) -> tuple[PatternSpec | None, int]:
     """Return the spec (None if it is still invalid) and how many model calls it took."""
     messages = [{"role": "user", "content": prompt}]
     for attempt in range(1, retries + 2):

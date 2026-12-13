@@ -5,6 +5,7 @@ The model chooses, Python draws. A model (later phases) or a person writes a sma
 ```mermaid
 flowchart LR
   T[text prompt] --> M[vlm: model on OpenRouter]
+  P[tile photo] --> M
   M -->|retry once if invalid| J[spec JSON] --> S[spec.py: validate]
   S --> G[geometry.py: star polygons on a grid]
   G --> R[render_svg.py: SVG text]
@@ -19,7 +20,9 @@ flowchart LR
 - **`patterns/render_png.py`**: turns the SVG into a PNG at the canvas size, using `resvg-py`.
 - **`vlm/client.py`**: the OpenAI SDK pointed at OpenRouter. Reads `OPENROUTER_API_KEY` from the environment or `.env`.
 - **`vlm/text_to_spec.py`**: sends the prompt with the spec's JSON schema, checks the reply with `PatternSpec`, and on an invalid reply sends the error back once.
+- **`vlm/photo_to_spec.py`**: sends a tile photo to the model with the same rules and the same retry, and gets a spec back.
 - **`eval/run_eval.py`**: runs 20 prompts, prints the valid-spec rate, and writes a gallery to `eval/results/text_to_spec.html`.
+- **`eval/photo_eval.py`**: runs several models on the labelled images in `eval/photos` (labels and photo credits in `eval/labels.csv`), prints points accuracy, cost and time per model, and writes `eval/results/photo_to_spec.html`.
 
 Each module depends only on the one before it, so each part can be tested alone.
 

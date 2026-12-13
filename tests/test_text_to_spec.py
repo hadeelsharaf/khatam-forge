@@ -2,6 +2,7 @@ import json
 
 from test_spec import VALID, spec_with
 
+from vlm.photo_to_spec import photo_to_spec
 from vlm.text_to_spec import text_to_spec
 
 
@@ -42,3 +43,13 @@ def test_gives_up_after_one_retry():
     spec, attempts = text_to_spec("calm khatam", complete)
     assert spec is None
     assert attempts == len(calls) == 2
+
+
+def test_photo_is_sent_as_a_base64_image(tmp_path):
+    photo = tmp_path / "tile.png"
+    photo.write_bytes(b"fake image")
+    complete, calls = fake_model(json.dumps(VALID))
+    spec, _ = photo_to_spec(photo, complete)
+    image = calls[0][0]["content"][1]["image_url"]["url"]
+    assert spec is not None
+    assert image == "data:image/png;base64,ZmFrZSBpbWFnZQ=="

@@ -11,3 +11,7 @@ pip install -e .
 python -m patterns.render_svg examples   # renders every examples/*.json to SVG
 pytest
 ```
+
+## Photo credits
+
+The test photos in `eval/photos` come from Wikimedia Commons. Each photo's title, author, licence and source link is listed in `eval/labels.csv`.
