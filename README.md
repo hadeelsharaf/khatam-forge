@@ -2,6 +2,19 @@
 
 Islamic geometric pattern generator. A vision-language model (VLM) chooses the design as a small JSON spec, and Python draws clean SVG and PNG from it. The model never writes SVG.
 
+<p align="center"><img src="docs/demo.svg" width="720" alt="Demo: five text prompts, each followed by the pattern the tool drew for it"></p>
+
+Each pattern in the demo is what the default model chose for the prompt shown above it.
+
+## How it works
+
+1. You write a sentence, or give a photo of a tile.
+2. A model turns it into a small JSON spec: the grid, the star, the lines, the colours and the finish.
+3. Python checks the spec and draws it as SVG and PNG, in sizes for phones, desktops and social posts.
+4. If you want, a second model scores the image and improves the spec, up to three times.
+
+Because the model only chooses and Python draws, every line is exact and the same spec always gives the same image.
+
 ## Examples
 
 All of these were drawn by this tool.
@@ -97,7 +110,7 @@ A second model can look at the drawn image, give it a score from 1 to 10 and sug
 | 3. Photo to pattern | Done |
 | Detail roadmap: colours per shape, gap filling, woven straps, finer rosettes, one colour, metallic, glazed, relief, fade | Done |
 | 4. Critic loop | Done |
-| 5. Polish | Not started |
+| 5. Polish | README and demo done. The article comes later |
 
 See `PLAN.md` for the plan and `docs/ARCHITECTURE.md` for how the code is built.
 
