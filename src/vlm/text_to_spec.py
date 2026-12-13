@@ -43,6 +43,9 @@ Rules:
   Fill the other places with colours from the same tradition or named palette.
   Keep strong contrast between the line and the colours beside it.
 - "khatam" means an 8-point star on the square tiling.
+- When the request does not say how many points the star has, choose 8, 10, 12 or 16, never 6.
+- Set "interlace" to true only when the request asks for woven, interlaced, braided or knotted lines
+  or straps. Otherwise it is false.
 - "effect" is null unless the request asks for a finish: "glazed" for glazed, ceramic, shiny or
   hand-made tiles; "relief" for carved, raised, embossed or 3D lines.
 - "fade" is null unless the request asks for room for text or a fading pattern: "top", "bottom" or

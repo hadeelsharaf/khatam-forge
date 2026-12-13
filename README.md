@@ -71,8 +71,8 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 
 ## What you can ask for
 
-- **Stars:** 6, 8, 10, 12 or 16 points. The gaps between stars are filled with small stars and kites, and every star is drawn as a rosette with a centre star and a core.
-- **Woven straps:** ask for "interlaced" or "woven" lines. The lines become wide straps that pass over and under each other.
+- **Stars:** 6, 8, 10, 12 or 16 points. When you do not name a number, the model picks 8 or more. The gaps between stars are filled with small stars and kites, and every star is drawn as a rosette with a centre star and a core.
+- **Woven straps:** ask for "interlaced" or "woven" lines. The lines become wide straps that pass over and under each other. Lines are plain unless you ask for this.
 - **Colours:** up to six colours, one for each kind of shape. Name your own colours, a tradition (Persian, Ottoman Iznik, Moroccan zellige, Mamluk) or a named palette: `ocean`, `sunset`, `earthy`, `colorblock`, `forest`, `golden`, `meadow`, `latte`, `veggie`.
 - **One colour:** say "in one colour" and name the colour. Every part is then a shade of it, at different levels of transparency.
 - **Metallic:** say "metallic" and name a colour, for example "metallic olive". The lines turn to polished metal in that colour, with highlights, on a pale background.
