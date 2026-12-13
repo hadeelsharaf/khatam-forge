@@ -32,6 +32,9 @@ Rules:
   - sunset: night #0b1a33, dusk blue #1f4e79, haze #8a9baa, peach #f3c79a, orange #f08a3c
   - earthy: dark olive #2f3a30, olive #4f5a45, sage #7e9473, mustard #c89a3c, burnt orange #d9742b, cream #e8dcc0
   - colorblock: charcoal #1e2226, crimson #b23a4c, teal #3e7f7d, terracotta #c98159, maroon #6b3a3a, slate #4a535b, sand #d9c08f
+  - forest: olive #606c38, dark forest green #283618, cream #fefae0, tan #dda15e, burnt orange #bc6c25
+  - golden: pale sage #ccd5ae, light sage #e9edc9, cream #fefae0, wheat #faedcd, tan #d4a373
+  - meadow: dark green #386641, leaf green #6a994e, lime #a7c957, cream #f2e8cf, red #bc4749
   Every colour the request names must be in the palette, as its
   nearest shade from these traditions (gold means saffron, honey or gold, never black).
   Add a colour the request did not name only when fewer than three are named.
