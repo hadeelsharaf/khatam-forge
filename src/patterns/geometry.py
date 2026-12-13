@@ -45,7 +45,16 @@ def build(spec: PatternSpec) -> list[Polygon]:
     spacing = min(w, h) / spec.density
     grid = square_grid if spec.tiling == "square" else hex_grid
     outer = spacing / 2
-    return [
+    stars = [
         star(x, y, spec.star.points, outer, spec.star.inner_ratio)
         for x, y in grid(w, h, spacing)
     ]
+    if spec.tiling == "square":
+        # Four stars leave a cross-shaped gap. A small star in the middle of it,
+        # touching their diagonal points, turns the cross into a star.
+        small = spacing * (math.sqrt(2) - 1) / 2
+        stars += [
+            star(x + outer, y + outer, spec.star.points, small, spec.star.inner_ratio)
+            for x, y in grid(w, h, spacing)
+        ]
+    return stars
