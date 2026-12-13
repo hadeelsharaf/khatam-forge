@@ -62,6 +62,7 @@ Goal: move from simple stars towards the richness of real tilework: many small i
 2. **Polygons in contact (Hankin's method).** Lines grow from the middle of each edge of a base tiling until they meet. One method gives most classic patterns, and opens 10 and 16-point stars and line lattices.
 3. **True woven straps.** Lines become wide bands that pass over and under each other.
 4. **Finer rosette detail.** Smaller stars and shapes nested inside the large ones.
+5. **Metallic and light effects.** Brushed silver or chrome bands with bright highlights along their edges, on a dark background with small glowing points of light. In SVG this means gradients along the straps, bevel highlights and soft glow filters. It builds on the woven straps of step 3.
 
 Out of scope: 3D carved vaults (muqarnas).
 

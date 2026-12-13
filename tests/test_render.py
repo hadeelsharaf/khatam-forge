@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from patterns.geometry import build, star
+from patterns.geometry import build, gaps, star
 from patterns.render_png import render_png
 from patterns.render_svg import render_svg
 from patterns.spec import PatternSpec
@@ -35,7 +35,8 @@ def test_example_renders_to_valid_svg(path):
     assert root.get("width") == str(spec.canvas.width)
     polygons = root.findall(f".//{SVG}polygon")
     assert polygons
-    assert all(len(p.get("points").split()) == 2 * spec.star.points for p in polygons)
+    stars = [p for p in polygons if len(p.get("points").split()) == 2 * spec.star.points]
+    assert len(stars) >= len(polygons) / 4  # the rest are the small shapes in the gaps
 
 
 def test_png_has_the_canvas_size():
@@ -58,3 +59,16 @@ def test_six_colour_palette_gives_each_shape_kind_a_colour():
     palette = ["#ffffff", "#000000", "#110000", "#220000", "#330000", "#440000"]
     svg = render_svg(PatternSpec.model_validate(data | {"palette": palette}))
     assert all(f'fill="{colour}"' in svg for colour in palette if colour != "#000000")
+
+
+@pytest.mark.parametrize("tiling, points, corners", [("hex", 12, 6), ("rhombic", 10, 6)])
+def test_gaps_between_stars_are_filled_with_closed_shapes(tiling, points, corners):
+    data = json.loads(EXAMPLES[0].read_text()) | {"tiling": tiling, "density": 3}
+    data["star"] = {"points": points, "inner_ratio": 0.6}
+    shapes = gaps(PatternSpec.model_validate(data))
+    assert shapes
+    assert {len(shape) for shape in shapes} == {corners}
+
+
+def test_six_point_stars_leave_no_gaps_to_fill():
+    assert gaps(PatternSpec.model_validate(json.loads(EXAMPLES[0].read_text()) | {"density": 3})) == []

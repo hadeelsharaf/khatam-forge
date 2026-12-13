@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from .geometry import Polygon, centre, petals, placements
+from .geometry import Polygon, centre, gaps, petals, placements
 from .spec import PatternSpec
 
 
@@ -21,7 +21,8 @@ def render_svg(spec: PatternSpec) -> str:
     """Palette order: background, line, petals, centre stars, then extra petal colours.
 
     Stars take the petal colours in turn by colour group, so with five or six
-    colours neighbouring stars differ. With three colours the centre is the background.
+    colours neighbouring stars differ, and the small shapes in the gaps take the
+    last one. With three colours the centre is the background.
     """
     w, h = spec.canvas.width, spec.canvas.height
     background, line, *fills = spec.palette
@@ -33,6 +34,9 @@ def render_svg(spec: PatternSpec) -> str:
         _polygon(petals(spec, x, y, r), petal_fills[group % len(petal_fills)]) for x, y, r, group in places
     )
     centres = "\n    ".join(_polygon(centre(spec, x, y, r)) for x, y, r, _ in places)
+    fillers = gaps(spec)
+    outlines += "".join("\n    " + _polygon(shape) for shape in fillers)
+    coloured += "".join("\n    " + _polygon(shape, petal_fills[-1]) for shape in fillers)
     width = spec.line.width
 
     layers = [

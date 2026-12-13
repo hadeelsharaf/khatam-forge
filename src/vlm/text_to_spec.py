@@ -19,7 +19,7 @@ Reply with one JSON object only, no other text. It must follow this JSON schema:
 {json.dumps(PatternSpec.model_json_schema())}
 
 Rules:
-- "square" tiling draws only 8-point stars. "hex" tiling draws only 6 or 12-point stars.
+- "square" tiling draws 8 or 16-point stars, "hex" draws 6 or 12-point stars, "rhombic" draws 10-point stars.
 - Give five or six palette colours, in this order: background, line, petals, centre stars,
   then one or two more petal colours. Neighbouring stars take the petal colours in turn.
 - Take colours from traditional Islamic tilework and manuscripts, not modern or pastel tones.

@@ -1,7 +1,9 @@
-"""Pure geometry: star polygons placed on square or hexagonal grids.
+"""Pure geometry: star polygons placed on a grid, and the shapes in the gaps.
 
 Each star's outer radius is half the grid spacing, so the points of
-neighbouring stars touch and the gaps between them form the secondary shapes.
+neighbouring stars touch. Where a point touches nothing, the star's two
+lines carry on into the gap until they meet lines from other stars. This is
+Hankin's "polygons in contact" method; it fills the gaps with small stars and kites.
 """
 
 import math
@@ -45,18 +47,29 @@ def hex_grid(width: float, height: float, spacing: float) -> Iterator[Place]:
             yield col * spacing + offset, row * row_height, (col - row // 2 - row) % 3
 
 
+def rhombic_grid(width: float, height: float, spacing: float) -> Iterator[Place]:
+    """A grid whose two directions are 72 degrees apart, the fit for 10-point stars."""
+    dx, dy = spacing * math.cos(math.radians(72)), spacing * math.sin(math.radians(72))
+    for row in range(-1, int(height / dy) + 2):
+        first = -int(row * dx / spacing) - 2
+        for col in range(first, first + int(width / spacing) + 4):
+            yield col * spacing + row * dx, row * dy, (col + row) % 2
+
+
+GRIDS = {"square": square_grid, "hex": hex_grid, "rhombic": rhombic_grid}
+
+
 def placements(spec: PatternSpec) -> list[tuple[float, float, float, int]]:
     """Centre, outer radius and colour group of every star, in canvas coordinates."""
     w, h = spec.canvas.width, spec.canvas.height
     spacing = min(w, h) / spec.density
-    grid = square_grid if spec.tiling == "square" else hex_grid
     outer = spacing / 2
-    places = [(x, y, outer, group) for x, y, group in grid(w, h, spacing)]
+    places = [(x, y, outer, group) for x, y, group in GRIDS[spec.tiling](w, h, spacing)]
     if spec.tiling == "square":
         # Four stars leave a cross-shaped gap. A small star in the middle of it,
         # touching their diagonal points, turns the cross into a star.
         small = spacing * (math.sqrt(2) - 1) / 2
-        places += [(x + outer, y + outer, small, 1) for x, y, _ in grid(w, h, spacing)]
+        places += [(x + outer, y + outer, small, 1) for x, y, _ in GRIDS["square"](w, h, spacing)]
     return places
 
 
@@ -75,3 +88,77 @@ def centre(spec: PatternSpec, x: float, y: float, r: float) -> Polygon:
 def build(spec: PatternSpec) -> list[Polygon]:
     """All star outlines for a spec."""
     return [petals(spec, x, y, r) for x, y, r, _ in placements(spec)]
+
+
+def free_tips(spec: PatternSpec) -> list[int]:
+    """Which star points (counted from the one pointing right) touch no neighbour."""
+    n = spec.star.points
+    if spec.tiling == "square":
+        return []  # the small star already fills the gap
+    if spec.tiling == "rhombic":
+        return [i for i in range(n) if i not in (0, 2, 5, 7)]
+    neighbours = 4 if spec.tiling == "square" else 6
+    return [i for i in range(n) if i % (n // neighbours)]
+
+
+def _meet(a, b) -> tuple[float, Point] | None:
+    """Where two rays (origin, direction) cross, with the summed distance to get there."""
+    (ax, ay), (adx, ady) = a
+    (bx, by), (bdx, bdy) = b
+    cross = adx * bdy - ady * bdx
+    if abs(cross) < 1e-9:
+        return None
+    t = ((bx - ax) * bdy - (by - ay) * bdx) / cross
+    u = ((bx - ax) * ady - (by - ay) * adx) / cross
+    if t < 1e-6 or u < 1e-6:
+        return None
+    return t + u, (ax + t * adx, ay + t * ady)
+
+
+def gaps(spec: PatternSpec) -> list[Polygon]:
+    """The shapes drawn in the gaps between stars.
+
+    Each free star point sends out two rays, the continuations of the star's
+    own lines. Rays are paired shortest meeting first; walking from point to
+    meeting to point closes each shape.
+    """
+    places = placements(spec)
+    if not places:
+        return []
+    reach = 2.5 * places[0][2]
+    rays = []  # rays 2k and 2k+1 leave the same star point
+    for x, y, r, _ in places:
+        outline = petals(spec, x, y, r)
+        for i in free_tips(spec):
+            tip = outline[2 * i]
+            for corner in (outline[2 * i - 1], outline[(2 * i + 1) % len(outline)]):
+                length = math.dist(tip, corner)
+                rays.append((tip, ((tip[0] - corner[0]) / length, (tip[1] - corner[1]) / length)))
+
+    cells: dict[tuple[int, int], list[int]] = {}
+    for index, (origin, _) in enumerate(rays):
+        cells.setdefault((int(origin[0] // reach), int(origin[1] // reach)), []).append(index)
+    meetings = []
+    for a, (origin, _) in enumerate(rays):
+        cx, cy = int(origin[0] // reach), int(origin[1] // reach)
+        for b in (b for i in (-1, 0, 1) for j in (-1, 0, 1) for b in cells.get((cx + i, cy + j), [])):
+            if b > a and b // 2 != a // 2 and (met := _meet(rays[a], rays[b])) and met[0] < reach:
+                meetings.append((met[0], a, b, met[1]))
+
+    partner: dict[int, tuple[int, Point]] = {}
+    for _, a, b, point in sorted(meetings):
+        if a not in partner and b not in partner:
+            partner[a], partner[b] = (b, point), (a, point)
+
+    shapes, used = [], set()
+    for start in range(len(rays)):
+        shape, ray = [], start
+        while ray in partner and ray not in used:
+            used.add(ray)
+            other, point = partner[ray]
+            used.add(other)
+            shape += [rays[ray][0], point]
+            ray = other ^ 1  # the other ray leaving the star point we arrived at
+        if ray == start and len(shape) >= 6:
+            shapes.append(shape)
+    return shapes

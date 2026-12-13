@@ -30,7 +30,7 @@ def test_valid_spec_loads():
     assert spec.palette[0] == "#1f3a3d"
 
 
-@pytest.mark.parametrize("tiling, points", [("square", 8), ("hex", 6), ("hex", 12)])
+@pytest.mark.parametrize("tiling, points", [("square", 8), ("square", 16), ("hex", 6), ("hex", 12), ("rhombic", 10)])
 def test_allowed_star_and_tiling_pairs(tiling, points):
     PatternSpec.model_validate(spec_with(tiling=tiling, star__points=points))
 

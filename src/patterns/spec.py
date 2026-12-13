@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 HexColor = Annotated[str, Field(pattern=r"^#(?:[0-9a-fA-F]{3}){1,2}$")]
 
 # Which star sizes each grid can draw.
-STARS_PER_TILING = {"square": {8}, "hex": {6, 12}}
+STARS_PER_TILING = {"square": {8, 16}, "hex": {6, 12}, "rhombic": {10}}
 
 # Output sizes in pixels (width, height). Sources are listed in docs/ARCHITECTURE.md.
 SIZES = {
@@ -26,7 +26,7 @@ class Strict(BaseModel):
 
 
 class Star(Strict):
-    points: Literal[6, 8, 12]
+    points: Literal[6, 8, 10, 12, 16]
     inner_ratio: float = Field(ge=0.3, le=0.9)
 
 
@@ -41,7 +41,7 @@ class Canvas(Strict):
 
 
 class PatternSpec(Strict):
-    tiling: Literal["square", "hex"]
+    tiling: Literal["square", "hex", "rhombic"]
     star: Star
     line: Line
     palette: list[HexColor] = Field(min_length=2, max_length=6)

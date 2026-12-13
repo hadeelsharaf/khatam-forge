@@ -16,6 +16,8 @@ flowchart LR
 
 - **`patterns/spec.py`**: pydantic models for the spec. Rejects unknown fields and bad values. Rule: 8-point stars use the square grid; 6 and 12-point stars use the hex grid.
 - **`patterns/geometry.py`**: pure maths. Places star polygons on a square or hex grid. The outer radius is half the grid spacing, so stars touch at their points. On the square grid a small star fills each gap between four stars, so the gaps do not read as crosses. Each star also gets a smaller centre star, turned to meet its inner corners, so it reads as a rosette with petals. Grid spacing is the shorter side of the canvas divided by `density` (default 2).
+
+Gaps between stars are filled with Hankin's polygons-in-contact method: every star point that touches no neighbour sends its two lines on into the gap until they meet lines from other stars (`geometry.gaps`). Grids: `square` (8 or 16-point stars), `hex` (6 or 12), `rhombic` (10).
 - **`patterns/render_svg.py`**: standard library only. Palette order is background, line, petals, centre stars, then extra petal colours that neighbouring stars take in turn. `interlace: true` draws a thin background line inside a thick one. `python -m patterns.render_svg examples` renders every spec in a folder.
 - **`patterns/render_png.py`**: turns the SVG into a PNG at the canvas size, using `resvg-py`.
 - **`vlm/client.py`**: the OpenAI SDK pointed at OpenRouter. Reads `OPENROUTER_API_KEY` from the environment or `.env`.
