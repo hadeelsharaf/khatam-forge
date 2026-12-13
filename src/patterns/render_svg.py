@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from .geometry import Polygon, build
+from .geometry import Polygon, build, centres
 from .spec import PatternSpec
 
 
@@ -18,11 +18,12 @@ def _polygon(points: Polygon) -> str:
 
 
 def render_svg(spec: PatternSpec) -> str:
-    """Palette order: background, line, then star fill (falls back to background)."""
+    """Palette order: background, line, then petal fill (falls back to background)."""
     w, h = spec.canvas.width, spec.canvas.height
     background, line, *rest = spec.palette
     fill = rest[0] if rest else background
     shapes = "\n    ".join(_polygon(p) for p in build(spec))
+    hearts = "\n    ".join(_polygon(p) for p in centres(spec))
     width = spec.line.width
 
     layers = [
@@ -35,6 +36,11 @@ def render_svg(spec: PatternSpec) -> str:
             f'<g fill="none" stroke="{background}" stroke-width="{width}" '
             f'stroke-linejoin="round">\n    {shapes}\n  </g>'
         )
+    # The centre star of each rosette, in the background colour with a plain line.
+    layers.append(
+        f'<g fill="{background}" stroke="{line}" stroke-width="{width}" '
+        f'stroke-linejoin="round">\n    {hearts}\n  </g>'
+    )
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
