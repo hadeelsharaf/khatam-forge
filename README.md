@@ -1,6 +1,8 @@
 # khatam-forge
 
-Islamic geometric pattern generator. A VLM chooses the design as a JSON spec, Python draws clean SVG.
+Islamic geometric pattern generator. A vision-language model (VLM) chooses the design as a small JSON spec, and Python draws clean SVG and PNG from it. The model never writes SVG.
+
+<img src="examples/khatam_interlace.svg" width="260" alt="Woven 8-point pattern"> <img src="examples/hex_twelve_star.svg" width="260" alt="12-point pattern"> <img src="examples/hex_six_star.svg" width="260" alt="6-point pattern">
 
 ## Quick start
 
@@ -11,6 +13,66 @@ pip install -e .
 python -m patterns.render_svg examples   # renders every examples/*.json to SVG
 pytest
 ```
+
+To use a model, copy `.env.example` to `.env` and put your OpenRouter key in it. The `.env` file is ignored by git.
+
+## Make a pattern
+
+From a text prompt. This writes an SVG and a PNG for every output size to the `output` folder:
+
+```powershell
+python -m vlm.text_to_spec "classic khatam in turquoise and gold, like a Persian tile"
+```
+
+Add size names after the prompt to write only those sizes, for example `phone desktop`.
+
+From a photo of a tile, in Python:
+
+```python
+from pathlib import Path
+from vlm.client import complete
+from vlm.photo_to_spec import photo_to_spec
+
+spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
+```
+
+## What you can ask for
+
+- **Stars:** 6, 8, 10, 12 or 16 points. The gaps between stars are filled with small stars and kites, and every star is drawn as a rosette with a centre star and a core.
+- **Woven straps:** ask for "interlaced" or "woven" lines. The lines become wide straps that pass over and under each other.
+- **Colours:** up to six colours, one for each kind of shape. Name your own colours, a tradition (Persian, Ottoman Iznik, Moroccan zellige, Mamluk) or a named palette: `ocean`, `sunset`, `earthy`, `colorblock`, `forest`, `golden`, `meadow`, `latte`, `veggie`.
+- **One colour:** say "in one colour" and name the colour. Every part is then a shade of it, at different levels of transparency.
+- **Metallic:** say "metallic", "silver" or "chrome". The lines turn to brushed silver with highlights, on a dark background with small lights.
+- **Density:** how many stars fit across the shorter side, from 1 (bold) to 12 (fine).
+
+## Output sizes
+
+| Name | Pixels | Use |
+|---|---|---|
+| `phone` | 1080 x 2400 | Phone background |
+| `desktop` | 3840 x 2160 | Laptop and PC background |
+| `story` | 1080 x 1920 | Instagram and Facebook story |
+| `instagram_post` | 1080 x 1350 | Instagram portrait post |
+| `square_post` | 1080 x 1080 | Square post |
+| `facebook_cover` | 1702 x 630 | Facebook page cover |
+| `tumblr_header` | 3000 x 1055 | Tumblr header |
+
+## Models
+
+Models are called through OpenRouter. The default is `qwen/qwen4-35b-a3b`, which is cheap and gave 20 valid specs out of 20 test prompts. For photos, `google/gemini-4-hydrogen` read the star count correctly on 20 of 20 test images, the default model on 15 and the free NVIDIA model on 10. Gemini costs about 3.5 cents for each photo. Results are in `eval/results`.
+
+## Status
+
+| Phase | State |
+|---|---|
+| 1. Geometry engine | Done |
+| 2. Text to pattern | Done |
+| 3. Photo to pattern | Done |
+| Detail roadmap: colours per shape, gap filling, woven straps, finer rosettes, one colour, metallic | Done |
+| 4. Critic loop | Not started |
+| 5. Polish | Not started |
+
+See `PLAN.md` for the plan and `docs/ARCHITECTURE.md` for how the code is built.
 
 ## Photo credits
 
