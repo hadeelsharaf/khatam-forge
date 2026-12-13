@@ -2,7 +2,27 @@
 
 Islamic geometric pattern generator. A vision-language model (VLM) chooses the design as a small JSON spec, and Python draws clean SVG and PNG from it. The model never writes SVG.
 
-<img src="examples/khatam_interlace.svg" width="260" alt="Woven 8-point pattern"> <img src="examples/hex_twelve_star.svg" width="260" alt="12-point pattern"> <img src="examples/hex_six_star.svg" width="260" alt="6-point pattern">
+## Examples
+
+All of these were drawn by this tool.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/gallery/01_colours_12.png" width="240" alt="12-point stars, ocean palette"><br>12-point stars, ocean palette</td>
+    <td align="center"><img src="docs/gallery/02_woven_8.png" width="240" alt="Woven 8-point, sunset palette"><br>Woven 8-point, sunset palette</td>
+    <td align="center"><img src="docs/gallery/03_woven_6.png" width="240" alt="Woven 6-point, Persian colours"><br>Woven 6-point, Persian colours</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/gallery/04_star_16.png" width="240" alt="16-point stars, latte palette"><br>16-point stars, latte palette</td>
+    <td align="center"><img src="docs/gallery/05_one_colour.png" width="240" alt="One colour"><br>One colour</td>
+    <td align="center"><img src="docs/gallery/06_metallic.png" width="240" alt="Metallic olive"><br>Metallic olive</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/gallery/07_glazed.png" width="240" alt="Glazed tiles"><br>Glazed tiles</td>
+    <td align="center"><img src="docs/gallery/08_relief.png" width="240" alt="Carved relief"><br>Carved relief</td>
+    <td align="center"><img src="docs/gallery/09_fade.png" width="240" alt="Fade for text"><br>Fade for text</td>
+  </tr>
+</table>
 
 ## Quick start
 
