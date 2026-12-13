@@ -42,7 +42,7 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 - **Woven straps:** ask for "interlaced" or "woven" lines. The lines become wide straps that pass over and under each other.
 - **Colours:** up to six colours, one for each kind of shape. Name your own colours, a tradition (Persian, Ottoman Iznik, Moroccan zellige, Mamluk) or a named palette: `ocean`, `sunset`, `earthy`, `colorblock`, `forest`, `golden`, `meadow`, `latte`, `veggie`.
 - **One colour:** say "in one colour" and name the colour. Every part is then a shade of it, at different levels of transparency.
-- **Metallic:** say "metallic", "silver" or "chrome". The lines turn to brushed silver with highlights, on a dark background with small lights.
+- **Metallic:** say "metallic" and name a colour, for example "metallic olive". The lines turn to polished metal in that colour, with highlights and small lights, on a pale background.
 - **Density:** how many stars fit across the shorter side, from 1 (bold) to 12 (fine).
 
 ## Output sizes

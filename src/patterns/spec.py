@@ -49,7 +49,7 @@ class PatternSpec(Strict):
     canvas: Canvas
     density: int = Field(default=2, ge=1, le=12)  # stars across the shorter side
     one_colour: bool = False  # draw everything as shades of the third palette colour
-    metallic: bool = False  # silver lines with highlights and small lights on a dark background
+    metallic: bool = False  # polished metal lines with highlights, in shades of the third palette colour
 
     @model_validator(mode="after")
     def star_fits_tiling(self) -> "PatternSpec":
