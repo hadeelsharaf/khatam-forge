@@ -48,8 +48,9 @@ Rules:
   or straps. Otherwise it is false.
 - Set "arcs" to true only when the request asks for arcs, curves, curved or rounded petals, or
   flower-like stars. It adds curved petals that cross the straight lines, as in Moroccan work.
-- Set "lantern" to true only when the request asks for lantern, arabesque or trellis tiles, or for
-  Moroccan tile shapes. It cuts the pattern into lantern-shaped tiles with pale joints between them.
+- "lantern" is null unless the request asks for it: "tiles" for lantern, arabesque or trellis tiles,
+  or Moroccan tile shapes (the pattern is cut into lantern-shaped tiles with pale joints);
+  "stone" for a carved stone net, stone straps or a stone lattice over the tiles, as on Moroccan mosque walls.
 - "effect" is null unless the request asks for a finish: "glazed" for glazed, ceramic, shiny or
   hand-made tiles; "relief" for carved, raised, embossed or 3D lines.
 - "fade" is null unless the request asks for room for text or a fading pattern: "top", "bottom" or

@@ -143,7 +143,7 @@ def test_arcs_draw_a_curved_petal_from_each_star_centre_to_each_tip():
 def test_lantern_cuts_the_pattern_into_tiles_that_meet_tip_to_side():
     data = json.loads(EXAMPLES[0].read_text()) | {"canvas": {"width": 300, "height": 300}}
     assert "<path" not in render_svg(PatternSpec.model_validate(data))
-    spec = PatternSpec.model_validate(data | {"lantern": True})
+    spec = PatternSpec.model_validate(data | {"lantern": "tiles"})
     rx, ry, tiles = lanterns(spec)
     (x, y), outline = tiles[0]
     assert rx == 150 and ry < rx  # a tile is two stars wide, and squeezed in height
@@ -153,4 +153,16 @@ def test_lantern_cuts_the_pattern_into_tiles_that_meet_tip_to_side():
     paths = ET.fromstring(render_svg(spec)).findall(f".//{SVG}path")
     assert len(paths) == len(tiles)
     assert all(p.get("d").count("A") == 6 and p.get("d").count("L") == 4 for p in paths)  # arcs joined by lines
+    assert render_png(spec).startswith(b"\x89PNG")
+
+
+def test_stone_lantern_draws_the_net_as_three_raised_strokes():
+    data = json.loads(EXAMPLES[0].read_text()) | {"canvas": {"width": 300, "height": 300}}
+    assert "lift" not in render_svg(PatternSpec.model_validate(data | {"lantern": "tiles"}))
+    spec = PatternSpec.model_validate(data | {"lantern": "stone"})
+    root = ET.fromstring(render_svg(spec))
+    net = root.find(f".//{SVG}g[@filter='url(#lift)']")
+    assert root.find(f".//{SVG}filter[@id='lift']") is not None
+    widths = [float(p.get("stroke-width")) for p in net.findall(f"{SVG}path")]
+    assert widths == sorted(widths, reverse=True) and len(widths) == 3  # edge, stone, line of light
     assert render_png(spec).startswith(b"\x89PNG")

@@ -49,7 +49,8 @@ class PatternSpec(Strict):
     canvas: Canvas
     density: int = Field(default=2, ge=1, le=12)  # stars across the shorter side
     arcs: bool = False  # curved petals: circular arcs from each star's centre to its tips, across the straight lines
-    lantern: bool = False  # cut the pattern into Moroccan lantern tiles with pale joints between them
+    # Moroccan lantern shapes over the pattern: flat "tiles" with pale joints, or a raised "stone" strap net
+    lantern: Literal["tiles", "stone"] | None = None
     one_colour: bool = False  # draw everything as shades of the third palette colour
     effect: Literal["glazed", "relief"] | None = None  # a finish: hand-made tiles, or carved lines
     fade: Literal["top", "bottom", "centre"] | None = None  # where the pattern fades out, to leave room for text

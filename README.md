@@ -38,6 +38,7 @@ All of these were drawn by this tool.
   <tr>
     <td align="center"><img src="docs/gallery/10_curved_petals.png" width="240" alt="Carved unit with curved petals"><br>Carved unit with curved petals</td>
     <td align="center"><img src="docs/gallery/11_lantern_tiles.png" width="240" alt="Lantern tiles in one colour"><br>Lantern tiles in one colour</td>
+    <td align="center"><img src="docs/gallery/12_stone_net.png" width="240" alt="Carved stone net over blue tiles"><br>Carved stone net over blue tiles</td>
   </tr>
 </table>
 
@@ -79,6 +80,7 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 - **Woven straps:** ask for "interlaced" or "woven" lines. The lines become wide straps that pass over and under each other. Lines are plain unless you ask for this.
 - **Curved petals:** say "curved petals" or "with arcs". Every star gets a flower of curved petals drawn with circular arcs, from its centre to its points. The arcs cross the straight lines, as in Moroccan work.
 - **Lantern tiles:** say "lantern tiles" or "Moroccan tile shapes". The pattern is cut into lantern-shaped tiles, the Moroccan shape made of arcs joined by short straight lines. Each tile has its own tone, with a wide pale joint between tiles.
+- **Stone net:** say "carved stone net" or "stone straps". The same lantern net is drawn as raised straps of pale stone with a soft shadow, over the tile work, as on Moroccan mosque walls.
 - **Colours:** up to six colours, one for each kind of shape. Name your own colours, a tradition (Persian, Ottoman Iznik, Moroccan zellige, Mamluk) or a named palette: `ocean`, `sunset`, `earthy`, `colorblock`, `forest`, `golden`, `meadow`, `latte`, `veggie`.
 - **One colour:** say "in one colour" and name the colour. Every part is then a shade of it, at different levels of transparency.
 - **Metallic:** say "metallic" and name a colour, for example "metallic olive". The lines turn to polished metal in that colour, with highlights, on a pale background.

@@ -14,6 +14,9 @@ from .geometry import Polygon, centre, curved_petals, gaps, lanterns, petals, pl
 from .spec import PatternSpec
 
 
+STONE = "#efe7d8"  # the pale carved stone of the lantern net
+
+
 def _polygon(points: Polygon, fill: str | None = None) -> str:
     coords = " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
     return f'<polygon points="{coords}"/>' if fill is None else f'<polygon fill="{fill}" points="{coords}"/>'
@@ -76,6 +79,13 @@ def _effect_defs(spec: PatternSpec, background: str) -> str:
             f'<feComponentTransfer in="moved" result="shadow"><feFuncA type="linear" slope="0.4"/></feComponentTransfer>'
             f'<feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/><feMergeNode in="lit"/></feMerge></filter>\n'
         )
+    if spec.lantern == "stone":  # the shadow that lifts the stone net off the surface
+        defs += (
+            f'<filter id="lift" {whole}><feGaussianBlur in="SourceAlpha" stdDeviation="{3 * k:.1f}"/>'
+            f'<feOffset dx="{4 * k:.1f}" dy="{5 * k:.1f}"/>'
+            f'<feComponentTransfer><feFuncA type="linear" slope="0.45"/></feComponentTransfer>'
+            f'<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>\n'
+        )
     if spec.fade:
         clear = f'<stop offset="{{}}" stop-color="{background}" stop-opacity="0"/>'
         solid = f'<stop offset="{{}}" stop-color="{background}" stop-opacity="0.95"/>'
@@ -99,7 +109,8 @@ def render_svg(spec: PatternSpec) -> str:
     lines with moving highlights on a pale backdrop, with tinted fills.
 
     `arcs` adds curved petals: circular arcs from each star's centre to its tips, crossing the straight lines.
-    `lantern` cuts the pattern into Moroccan lantern tiles, each in its own tone, with a wide pale joint.
+    `lantern` lays Moroccan lantern shapes over the pattern: "tiles" cuts it into tiles, each in its own
+    tone, with a wide pale joint; "stone" draws the same net as raised straps of carved stone.
     `effect` adds a finish: "glazed" (hand-made tiles) or "relief" (carved lines).
     `fade` lets the pattern fade into the background, to leave room for text.
     `frame` draws one unit: the pattern cut to a hexagon, octagon or circle, with a border.
@@ -204,17 +215,29 @@ def render_svg(spec: PatternSpec) -> str:
     layers += lines
     plain = background if background.startswith("#") else _mix(base, 255, 0.8)
     if spec.lantern:
-        # Lantern tiles: a wide joint in the background colour, and every tile a different tone.
         rx, ry, tiles = lanterns(spec)
         arc = f"A{rx:.2f},{ry:.2f} 0 0 "
         steps = ("M", arc + "0 ", "L", arc + "1 ", "L", arc + "0 ", arc + "0 ", "L", arc + "1 ", "L")
-        cut = "".join(
-            f'\n    <path fill-opacity="{(round(x / rx) + round(y / ry)) % 3 * 0.25}" d="'
-            + "".join(f"{step}{px:.2f},{py:.2f}" for step, (px, py) in zip(steps, outline))
-            + f'{arc}0 {outline[0][0]:.2f},{outline[0][1]:.2f}Z"/>'
-            for (x, y), outline in tiles
-        )
-        layers.append(f'<g fill="#ffffff" stroke="{plain[:7]}" stroke-width="{rx * 0.16:.2f}" stroke-linejoin="round">{cut}\n  </g>')
+        shapes = [
+            "".join(f"{step}{px:.2f},{py:.2f}" for step, (px, py) in zip(steps, outline))
+            + f"{arc}0 {outline[0][0]:.2f},{outline[0][1]:.2f}Z"
+            for _, outline in tiles
+        ]
+        if spec.lantern == "tiles":
+            # A wide joint in the background colour, and every tile a different tone.
+            cut = "".join(
+                f'\n    <path fill-opacity="{(round(x / rx) + round(y / ry)) % 3 * 0.25}" d="{d}"/>'
+                for ((x, y), _), d in zip(tiles, shapes)
+            )
+            layers.append(f'<g fill="#ffffff" stroke="{plain[:7]}" stroke-width="{rx * 0.16:.2f}" stroke-linejoin="round">{cut}\n  </g>')
+        else:
+            # A net of carved stone straps, raised above the tile work: a darker edge,
+            # the stone itself, and a line of light along the middle.
+            net = "".join(
+                f'\n    <path stroke="{colour}" stroke-width="{rx * share:.2f}" d="{"".join(shapes)}"/>'
+                for colour, share in ((_mix(STONE, 0, 0.4), 0.24), (STONE, 0.19), (_mix(STONE, 255, 0.6), 0.05))
+            )
+            layers.append(f'<g fill="none" filter="url(#lift)">{net}\n  </g>')
     if spec.fade:
         layers.append(f'<rect width="{w}" height="{h}" fill="url(#fade)"/>')
     defs = (_metal_defs(w, h, base) if spec.metallic else "") + _effect_defs(spec, plain[:7])
