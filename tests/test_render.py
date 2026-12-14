@@ -103,7 +103,7 @@ def test_metallic_draws_metal_lines_and_still_renders():
     ({"effect": "glazed"}, 'filter="url(#gloss)"'),
     ({"effect": "relief"}, 'filter="url(#relief)"'),
     ({"fade": "bottom"}, 'fill="url(#fade)"'),
-    ({"fade": "right", "fade_after": 50}, 'x2="1" y2="0"><stop offset="0.500"'),
+    ({"fade": "right", "fade_after": 50}, 'x2="1" y2="0"><stop offset="0.300"'),
     ({"fade": "centre", "effect": "relief", "metallic": True}, 'fill="url(#fade)"'),
 ])
 def test_effects_are_off_by_default_and_render_when_asked(extra, mark):

@@ -92,9 +92,9 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 
 ## How fading works
 
-A fade leaves a calm area for text on a post, a card or a cover. The pattern is drawn in full first. Then a soft layer of the background colour is laid over one part of it. The layer is clear where the pattern should show and grows slowly along a smooth curve until only the background is left at the edge, so there is no visible line where the fade begins.
+A fade leaves a calm area for text on a post, a card or a cover. The pattern is drawn in full first. Then a soft layer of the background colour is laid over one part of it. The layer is clear where the pattern should show and grows very slowly along a smooth curve until only the background is left at the edge, so there is no visible line where the fade begins.
 
-Two spec fields control it. `fade` names the side of the image that fades out. `fade_after` is the percent of the image that keeps the full pattern before the fade begins. It can be 0 to 90, and it is 40 when you do not set it.
+Two spec fields control it. `fade` names the side of the image that fades out. `fade_after` is the percent of the image that keeps the pattern clear. The fade begins very softly a little before that point, so at `fade_after` the pattern is still about nine tenths clear, and from there it melts away towards the edge. It can be 0 to 90, and it is 40 when you do not set it.
 
 | `fade` | The pattern fades out towards | The full pattern stays | Good for |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Two spec fields control it. `fade` names the side of the image that fades out. `
 | `"right"` | The right edge | On the left | Text on the right of a wide cover |
 | `"centre"` | The middle, in a soft circle | Around the edges | Text in the middle, with the pattern as a border |
 
-To decide the direction, think of where your text will go and name that side. To decide the percent, think of how much of the image the pattern should fill. For example, `"fade": "right", "fade_after": 50` keeps the full pattern on the left half and fades it out across the right half. A larger percent gives more pattern and a shorter fade.
+To decide the direction, think of where your text will go and name that side. To decide the percent, think of how much of the image the pattern should fill. For example, `"fade": "right", "fade_after": 50` keeps the pattern clear on the left half and fades it out across the right half. A larger percent gives more pattern and a shorter fade.
 
 In a prompt, say it in plain words: "leave room for text at the top", "fade to the right after 50%" or "empty centre for a greeting". In a spec file, set the two fields yourself. Leave `fade` out, or set it to `null`, for no fade.
 
