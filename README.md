@@ -13,7 +13,7 @@ Each pattern in the demo is what the default model chose for the prompt shown ab
 3. Python checks the spec and draws it as SVG and PNG, in sizes for phones, desktops and social posts.
 4. If you want, a second model scores the image and improves the spec, up to three times.
 
-Because the model only chooses and Python draws, every line is exact and the same spec always gives the same image.
+Because the model only chooses and Python draws, every line is exact and the same spec always gives the same image. See `PLAN.md` for the plan and `docs/ARCHITECTURE.md` for how the code is built.
 
 ## Examples
 
@@ -109,19 +109,6 @@ Models are called through OpenRouter. The default is `qwen/qwen4-35b-a3b`, which
 ## Critic loop
 
 A second model can look at the drawn image, give it a score from 1 to 10 and suggest a better spec. The loop repeats this up to three times. The code is in `src/vlm/critic.py`, and `eval/critic_eval.py` measures whether the scores really go up and what it costs. With `openai/gpt-6-luna` as the critic, the mean score on 10 prompts went from 5.4 to 7.8. It went up on 8 prompts and down on none, for 2 cents in total. The critic mostly fixes colours that did not match the request.
-
-## Status
-
-| Phase | State |
-|---|---|
-| 1. Geometry engine | Done |
-| 2. Text to pattern | Done |
-| 3. Photo to pattern | Done |
-| Detail roadmap: colours per shape, gap filling, woven straps, finer rosettes, one colour, metallic, glazed, relief, fade | Done |
-| 4. Critic loop | Done |
-| 5. Polish | README and demo done. The article comes later |
-
-See `PLAN.md` for the plan and `docs/ARCHITECTURE.md` for how the code is built.
 
 ## Photo credits
 

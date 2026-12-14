@@ -80,9 +80,32 @@ Goal: move from simple stars towards the richness of real tilework: many small i
 8. **Carved relief effect.** The lines stand up from the surface, with light from the upper left and a soft shadow.
 9. **Fade.** The pattern fades into the background at the top, the bottom or the centre, to leave room for text on posts.
 10. **Single unit in a frame.** One piece of the pattern cut to a hexagon, octagon or circle, with a border, for logos, icons and ornaments. Still to do for units: a lines-only style with thick lines, and the star-and-hexagon lattice from Hadeel's reference image.
-11. **Curved petals (arcs with lines).** Moroccan work often mixes compass arcs with straight lines. With `arcs` on, two circular arcs run from each star's centre to each of its points and make a curved petal, so every star holds a flower that crosses its straight lines.
+
+11. **Curved petals (arcs with lines).** Moroccan work often mixes compass arcs with straight lines. With `arcs` on, two circular arcs run from each star's centre to each of its points and make a curved petal, so every star holds a flower that crosses its straight lines.
 12. **Lantern tiles.** The pattern is cut into Moroccan lantern tiles, from Hadeel's sample image. The outline of a tile is made of arcs joined by short straight lines. Every tile has its own tone, and a wide pale joint runs between them.
-13. **Stone net.** The lantern net drawn as raised straps of carved stone over the tile work, after the wall of the Hassan II Mosque in Hadeel's second sample. Still to do: stepped arches that weave, and a flower shape in each opening.
+13. **Stone net.** The lantern net drawn as raised straps of carved stone over the tile work, after the wall of the Hassan II Mosque in Hadeel's second sample. Still to do: stepped arches that weave, and a flower shape in each opening. A first try at the flower (eight thin curved petals, 2026-12-14) was dropped as not artistic enough; a new try needs a richer, hand-drawn-looking motif.
+
+## Plant patterns (islimi): planned steps
+
+From the research note of 2026-12-13 on plant patterns. The engine draws stars; stems, leaves and flowers are new ground, so the steps go from small to large. Each one needs Hadeel's go-ahead.
+
+```mermaid
+flowchart LR
+  B[A. Weaving arches, sebka] --> C[B. Flower sprays in a frame]
+  C --> D[C. Rumi rosette]
+  D --> E[D. Stems and flowers on a tile]
+```
+
+| Step | What | Size | Risk |
+|---|---|---|---|
+| A | **Weaving arches (sebka).** The stone net as stepped arches that pass over and under each other. The weave works on straight lines today, so it must learn arcs. | Medium | Medium |
+| B | **Flower sprays in a frame.** One small plant on each spoke around a centre rosette, with no shared stem, after bidri metalwork. Needs a first motif set (rosette, bud, leaf) and a spec that has no star. | Medium to large | Medium: drawn flowers can look clumsy |
+| C | **Rumi rosette.** One loop of arcs in a wedge, turned 8 or 12 times, drawn as woven bands with split-leaf ends. Builds on step A. | Large | High |
+| D | **Stems and flowers on a tile.** A square tile that repeats, with spiral stems and four or five flower kinds, as on Persian carpets. A new growth engine, so it gets its own plan first. | Very large | High |
+
+Not planned: free scrolls with no symmetry (Ottoman saz style).
+
+Test images for these steps: drawn by the engine first, where the answer is known. Real images only from CC0 or public-domain sources (The Met and Cleveland open access, Owen Jones plates), kept as a CSV of links with credits. Not for the repo: JONES-19 (CC BY-NC-ND), the Kaggle Qajar carpet set (museum and private photos), stock images. No new library for weaving; the SİMETRİ package has no clear licence.
 
 Out of scope: 3D carved vaults (muqarnas).
 
