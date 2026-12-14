@@ -53,8 +53,10 @@ Rules:
   "stone" for a carved stone net, stone straps or a stone lattice over the tiles, as on Moroccan mosque walls.
 - "effect" is null unless the request asks for a finish: "glazed" for glazed, ceramic, shiny or
   hand-made tiles; "relief" for carved, raised, embossed or 3D lines.
-- "fade" is null unless the request asks for room for text or a fading pattern: "top", "bottom" or
-  "centre" is the part of the image that fades out.
+- "fade" is null unless the request asks for room for text or a fading pattern: "top", "bottom",
+  "left", "right" or "centre" is the part of the image that fades out. "fade_after" is the percent
+  of the image that keeps the full pattern before the fade begins; use the percent the request
+  names, or 40.
 - "frame" is null unless the request asks for a single unit, motif, medallion, ornament, logo or
   icon, or names the shape: "hexagon", "octagon" or "circle". The pattern is then cut to that shape.
   Use a square canvas and density 2 with it, and a shape that fits the star: hexagon for 6 and 12

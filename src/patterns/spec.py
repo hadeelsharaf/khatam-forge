@@ -53,7 +53,8 @@ class PatternSpec(Strict):
     lantern: Literal["tiles", "stone"] | None = None
     one_colour: bool = False  # draw everything as shades of the third palette colour
     effect: Literal["glazed", "relief"] | None = None  # a finish: hand-made tiles, or carved lines
-    fade: Literal["top", "bottom", "centre"] | None = None  # where the pattern fades out, to leave room for text
+    fade: Literal["top", "bottom", "left", "right", "centre"] | None = None  # where the pattern fades out, to leave room for text
+    fade_after: int = Field(default=40, ge=0, le=90)  # percent of the image that keeps the full pattern before the fade begins
     frame: Literal["hexagon", "octagon", "circle"] | None = None  # draw one unit: the pattern cut to this shape
     metallic: bool = False  # polished metal lines with highlights, in shades of the third palette colour
 

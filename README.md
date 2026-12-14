@@ -86,9 +86,27 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 - **Metallic:** say "metallic" and name a colour, for example "metallic olive". The lines turn to polished metal in that colour, with highlights, on a pale background.
 - **Glazed tiles:** say "glazed" or "ceramic". Every piece gets its own tone and a soft shine, like hand-made tiles.
 - **Carved relief:** say "carved" or "raised". The lines stand up from the surface with light and shadow.
-- **Fade:** say "leave room for text at the bottom" (or top, or centre). The pattern fades out there.
+- **Fade:** say "leave room for text at the bottom" (or top, left, right or centre), and how much of the image keeps the pattern, for example "fade to the right after 50%". See "How fading works" below.
 - **Single unit:** say "a single hexagon unit" (or octagon, or circle). You get one piece of the pattern cut to that shape, with a border, for a logo, an icon or an ornament.
 - **Density:** how many stars fit across the shorter side, from 1 (bold) to 12 (fine).
+
+## How fading works
+
+A fade leaves a calm area for text on a post, a card or a cover. The pattern is drawn in full first. Then a soft layer of the background colour is laid over one part of it. The layer is clear where the pattern should show and grows slowly along a smooth curve until only the background is left at the edge, so there is no visible line where the fade begins.
+
+Two spec fields control it. `fade` names the side of the image that fades out. `fade_after` is the percent of the image that keeps the full pattern before the fade begins. It can be 0 to 90, and it is 40 when you do not set it.
+
+| `fade` | The pattern fades out towards | The full pattern stays | Good for |
+|---|---|---|---|
+| `"top"` | The top edge | At the bottom | A title above the pattern |
+| `"bottom"` | The bottom edge | At the top | A greeting or caption under the pattern |
+| `"left"` | The left edge | On the right | Text on the left of a wide cover |
+| `"right"` | The right edge | On the left | Text on the right of a wide cover |
+| `"centre"` | The middle, in a soft circle | Around the edges | Text in the middle, with the pattern as a border |
+
+To decide the direction, think of where your text will go and name that side. To decide the percent, think of how much of the image the pattern should fill. For example, `"fade": "right", "fade_after": 50` keeps the full pattern on the left half and fades it out across the right half. A larger percent gives more pattern and a shorter fade.
+
+In a prompt, say it in plain words: "leave room for text at the top", "fade to the right after 50%" or "empty centre for a greeting". In a spec file, set the two fields yourself. Leave `fade` out, or set it to `null`, for no fade.
 
 ## Output sizes
 

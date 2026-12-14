@@ -87,13 +87,20 @@ def _effect_defs(spec: PatternSpec, background: str) -> str:
             f'<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>\n'
         )
     if spec.fade:
-        clear = f'<stop offset="{{}}" stop-color="{background}" stop-opacity="0"/>'
-        solid = f'<stop offset="{{}}" stop-color="{background}" stop-opacity="0.95"/>'
-        defs += {
-            "top": f'<linearGradient id="fade" x2="0" y2="1">{solid.format(0.05)}{clear.format(0.6)}</linearGradient>',
-            "bottom": f'<linearGradient id="fade" x2="0" y2="1">{clear.format(0.4)}{solid.format(0.95)}</linearGradient>',
-            "centre": f'<radialGradient id="fade" r="65%">{solid.format(0.2)}{clear.format(1)}</radialGradient>',
-        }[spec.fade] + "\n"
+        # The gradient runs from the full pattern to the plain background. The cover starts
+        # after `fade_after` percent of the way and grows along a smooth curve, with no visible edge.
+        keep = spec.fade_after / 100
+        cover = [(t / 10) ** 2 * (3 - 2 * t / 10) for t in range(11)]
+        if spec.fade == "centre":  # the plain part is the middle, so the gradient runs outwards from it
+            start, end, cover, tag = 0.1, 1 - 0.9 * keep, cover[::-1], 'radialGradient id="fade" r="65%"'
+        else:
+            x1, y1, x2, y2 = {"top": (0, 1, 0, 0), "bottom": (0, 0, 0, 1), "left": (1, 0, 0, 0), "right": (0, 0, 1, 0)}[spec.fade]
+            start, end, tag = keep, 1, f'linearGradient id="fade" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"'
+        stops = "".join(
+            f'<stop offset="{start + (end - start) * t / 10:.3f}" stop-color="{background}" stop-opacity="{opacity:.3f}"/>'
+            for t, opacity in enumerate(cover)
+        )
+        defs += f"<{tag}>{stops}</{tag.split()[0]}>\n"
     return defs
 
 

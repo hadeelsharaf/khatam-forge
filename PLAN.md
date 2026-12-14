@@ -78,7 +78,7 @@ Goal: move from simple stars towards the richness of real tilework: many small i
 6. **Metallic effect.** Woven straps drawn as polished metal rods with highlights and soft shadows, in shades of one colour on a pale background. Dark backgrounds and glowing light points were tried and dropped after review.
 7. **Glazed tile effect.** Every piece is a little lighter or darker than its neighbours, under a wavy shine, like hand-made zellige.
 8. **Carved relief effect.** The lines stand up from the surface, with light from the upper left and a soft shadow.
-9. **Fade.** The pattern fades into the background at the top, the bottom or the centre, to leave room for text on posts.
+9. **Fade.** The pattern fades into the background at the top, the bottom, the left, the right or the centre, to leave room for text on posts. `fade_after` sets the percent of the image that keeps the full pattern.
 10. **Single unit in a frame.** One piece of the pattern cut to a hexagon, octagon or circle, with a border, for logos, icons and ornaments. Still to do for units: a lines-only style with thick lines, and the star-and-hexagon lattice from Hadeel's reference image.
 
 11. **Curved petals (arcs with lines).** Moroccan work often mixes compass arcs with straight lines. With `arcs` on, two circular arcs run from each star's centre to each of its points and make a curved petal, so every star holds a flower that crosses its straight lines.
