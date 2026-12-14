@@ -44,8 +44,10 @@ Rules:
   Keep strong contrast between the line and the colours beside it.
 - "khatam" means an 8-point star on the square tiling.
 - When the request does not say how many points the star has, choose 8, 10, 12 or 16, never 6.
-- Set "interlace" to true only when the request asks for woven, interlaced, braided or knotted lines
-  or straps. Otherwise it is false.
+- Set "interlace" to true only when the request itself uses one of the words woven, interlaced,
+  braided, knotted or straps. Otherwise it is false. A style name (girih, Ottoman, Moroccan), a
+  finish (metallic, glazed, carved) or a word like rich, detailed, intricate or complex is not a
+  request for woven lines.
 - Set "arcs" to true only when the request asks for arcs, curves, curved or rounded petals, or
   flower-like stars. It adds curved petals that cross the straight lines, as in Moroccan work.
 - "lantern" is null unless the request asks for it: "tiles" for lantern, arabesque or trellis tiles,
@@ -63,7 +65,7 @@ Rules:
   points, octagon for 8 and 16, circle for 10.
 - Set "metallic" to true only when the request asks for a metallic, metal, silver, chrome or steel look.
   It draws polished metal lines with highlights in shades of the third palette colour (use a grey
-  there for silver), on a pale background, and it looks best with interlace.
+  there for silver), on a pale background.
 - Set "one_colour" to true only when the request asks for one colour, a single colour or a
   monochrome design. Put that colour third in the palette; every part is then drawn in shades of it.
 - density is how many stars fit across the shorter side. Use 2 for a bold tile and
