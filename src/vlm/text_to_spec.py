@@ -46,6 +46,10 @@ Rules:
 - When the request does not say how many points the star has, choose 8, 10, 12 or 16, never 6.
 - Set "interlace" to true only when the request asks for woven, interlaced, braided or knotted lines
   or straps. Otherwise it is false.
+- Set "arcs" to true only when the request asks for arcs, curves, curved or rounded petals, or
+  flower-like stars. It adds curved petals that cross the straight lines, as in Moroccan work.
+- Set "lantern" to true only when the request asks for lantern, arabesque or trellis tiles, or for
+  Moroccan tile shapes. It cuts the pattern into lantern-shaped tiles with pale joints between them.
 - "effect" is null unless the request asks for a finish: "glazed" for glazed, ceramic, shiny or
   hand-made tiles; "relief" for carved, raised, embossed or 3D lines.
 - "fade" is null unless the request asks for room for text or a fading pattern: "top", "bottom" or

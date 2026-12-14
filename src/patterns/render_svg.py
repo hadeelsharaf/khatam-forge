@@ -10,13 +10,21 @@ import random
 import sys
 from pathlib import Path
 
-from .geometry import Polygon, centre, gaps, petals, placements, weave
+from .geometry import Polygon, centre, curved_petals, gaps, lanterns, petals, placements, weave
 from .spec import PatternSpec
 
 
 def _polygon(points: Polygon, fill: str | None = None) -> str:
     coords = " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
     return f'<polygon points="{coords}"/>' if fill is None else f'<polygon fill="{fill}" points="{coords}"/>'
+
+
+def _flower(x: float, y: float, radius: float, tips: Polygon) -> str:
+    """Curved petals as one path: an arc from the centre to each tip and an arc back."""
+    arc = f"A{radius:.2f},{radius:.2f} 0 0 1 "
+    return '<path d="' + "".join(
+        f"M{x:.2f},{y:.2f}{arc}{tx:.2f},{ty:.2f}{arc}{x:.2f},{y:.2f}" for tx, ty in tips
+    ) + '"/>'
 
 
 def _mix(colour: str, other: int, share: float) -> str:
@@ -90,6 +98,8 @@ def render_svg(spec: PatternSpec) -> str:
     `metallic` draws everything in the third palette colour: polished metal
     lines with moving highlights on a pale backdrop, with tinted fills.
 
+    `arcs` adds curved petals: circular arcs from each star's centre to its tips, crossing the straight lines.
+    `lantern` cuts the pattern into Moroccan lantern tiles, each in its own tone, with a wide pale joint.
     `effect` adds a finish: "glazed" (hand-made tiles) or "relief" (carved lines).
     `fade` lets the pattern fade into the background, to leave room for text.
     `frame` draws one unit: the pattern cut to a hexagon, octagon or circle, with a border.
@@ -125,6 +135,12 @@ def render_svg(spec: PatternSpec) -> str:
         f'<g fill="{petal_fills[-1]}" stroke="{line}" stroke-width="{strap}" '
         f'stroke-linejoin="round">\n    {cores}\n  </g>',
     ]
+    if spec.arcs:
+        # The petals are a little lighter than what lies under them. Their outlines
+        # join the cores, so they take the same line as the stars in every style.
+        flowers = "".join("\n    " + _flower(x, y, *curved_petals(spec, x, y, r)) for x, y, r, _ in places)
+        layers.append(f'<g fill="#ffffff" fill-opacity="0.2" stroke="{line}" stroke-width="{strap}">{flowers}\n  </g>')
+        cores += f'\n    <g fill="none">{flowers}\n    </g>'
     if spec.metallic:
         layers.append(f'<rect width="{w}" height="{h}" fill="url(#glaze)"/>')
     lines = []  # everything drawn on top of the fills
@@ -186,9 +202,21 @@ def render_svg(spec: PatternSpec) -> str:
             lines = [f'<g fill="none" stroke="{line}" stroke-width="{strap}" stroke-linejoin="round">\n    {straps}\n  </g>']
         lines = ['<g filter="url(#relief)">\n  ' + "\n  ".join(lines) + "\n  </g>"]
     layers += lines
+    plain = background if background.startswith("#") else _mix(base, 255, 0.8)
+    if spec.lantern:
+        # Lantern tiles: a wide joint in the background colour, and every tile a different tone.
+        rx, ry, tiles = lanterns(spec)
+        arc = f"A{rx:.2f},{ry:.2f} 0 0 "
+        steps = ("M", arc + "0 ", "L", arc + "1 ", "L", arc + "0 ", arc + "0 ", "L", arc + "1 ", "L")
+        cut = "".join(
+            f'\n    <path fill-opacity="{(round(x / rx) + round(y / ry)) % 3 * 0.25}" d="'
+            + "".join(f"{step}{px:.2f},{py:.2f}" for step, (px, py) in zip(steps, outline))
+            + f'{arc}0 {outline[0][0]:.2f},{outline[0][1]:.2f}Z"/>'
+            for (x, y), outline in tiles
+        )
+        layers.append(f'<g fill="#ffffff" stroke="{plain[:7]}" stroke-width="{rx * 0.16:.2f}" stroke-linejoin="round">{cut}\n  </g>')
     if spec.fade:
         layers.append(f'<rect width="{w}" height="{h}" fill="url(#fade)"/>')
-    plain = background if background.startswith("#") else _mix(base, 255, 0.8)
     defs = (_metal_defs(w, h, base) if spec.metallic else "") + _effect_defs(spec, plain[:7])
     if spec.frame:
         # One unit: move the star nearest the middle to the exact middle, then cut the pattern to the frame.

@@ -80,6 +80,8 @@ Goal: move from simple stars towards the richness of real tilework: many small i
 8. **Carved relief effect.** The lines stand up from the surface, with light from the upper left and a soft shadow.
 9. **Fade.** The pattern fades into the background at the top, the bottom or the centre, to leave room for text on posts.
 10. **Single unit in a frame.** One piece of the pattern cut to a hexagon, octagon or circle, with a border, for logos, icons and ornaments. Still to do for units: a lines-only style with thick lines, and the star-and-hexagon lattice from Hadeel's reference image.
+11. **Curved petals (arcs with lines).** Moroccan work often mixes compass arcs with straight lines. With `arcs` on, two circular arcs run from each star's centre to each of its points and make a curved petal, so every star holds a flower that crosses its straight lines.
+12. **Lantern tiles.** The pattern is cut into Moroccan lantern tiles, from Hadeel's sample image. The outline of a tile is made of arcs joined by short straight lines. Every tile has its own tone, and a wide pale joint runs between them.
 
 Out of scope: 3D carved vaults (muqarnas).
 

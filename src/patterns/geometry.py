@@ -87,6 +87,42 @@ def centre(spec: PatternSpec, x: float, y: float, r: float, level: int = 1) -> P
     return star(x, y, spec.star.points, r * ratio**level, ratio, level * math.pi / spec.star.points)
 
 
+def curved_petals(spec: PatternSpec, x: float, y: float, r: float) -> tuple[float, Polygon]:
+    """Curved petals for a star, in the Moroccan way of mixing compass arcs with straight lines.
+
+    Two circular arcs run from the centre to each star tip and make one petal.
+    Returns the radius of those arcs and the tips. The radius is the one where
+    neighbouring petals just touch at the centre.
+    """
+    n = spec.star.points
+    return r / (2 * math.sin(math.pi / n)), star(x, y, n, r, 1)[::2]
+
+
+def lanterns(spec: PatternSpec) -> tuple[float, float, list[tuple[Point, list[Point]]]]:
+    """Moroccan lantern tiles that cover the canvas: each one's centre and outline points.
+
+    Round tiles sit in rows, touching their neighbours, and every second row is
+    moved half a step. Each tile also has a spike up and a spike down that fill
+    the space between the tiles of the next row. So the outline is, from the
+    top tip: an arc of a neighbour, a short straight shoulder, an arc of its
+    own circle, a shoulder, an arc of a neighbour, and the same back up the
+    other side. Everything is squeezed in height, so the arcs are parts of
+    ellipses. Returns the two arc radii and the tiles; a tile is two stars wide.
+    """
+    w, h = spec.canvas.width, spec.canvas.height
+    a = 2 * min(w, h) / spec.density  # tile width, also the row step before the squeeze
+    r, squeeze = a / 2, 0.7
+    ux, uy = r / math.hypot(r, a), a / math.hypot(r, a)  # direction from a tile to the one below right
+    right = [(0, -a), (r - r * ux, -a + r * uy), (r * ux, -r * uy), (r * ux, r * uy), (r - r * ux, a - r * uy), (0, a)]
+    outline = right + [(-x, y) for x, y in right[-2:0:-1]]
+    tiles = []
+    for row in range(-1, int(h / (a * squeeze)) + 2):
+        for col in range(-1, int(w / a) + 2):
+            cx, cy = col * a + (r if row % 2 else 0), row * a * squeeze
+            tiles.append(((cx, cy), [(cx + x, cy + y * squeeze) for x, y in outline]))
+    return r, r * squeeze, tiles
+
+
 def build(spec: PatternSpec) -> list[Polygon]:
     """All star outlines for a spec."""
     return [petals(spec, x, y, r) for x, y, r, _ in placements(spec)]

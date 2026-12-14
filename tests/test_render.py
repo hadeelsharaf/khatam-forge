@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from patterns.geometry import build, gaps, star
+from patterns.geometry import build, curved_petals, gaps, lanterns, star
 from patterns.render_png import render_png
 from patterns.render_svg import render_svg
 from patterns.spec import PatternSpec
@@ -124,4 +124,33 @@ def test_frame_cuts_the_pattern_to_one_unit_with_a_border(frame, border):
     assert 'clip-path="url(#frame)"' in svg
     assert svg.rstrip().splitlines()[-2].strip().startswith(border)  # the border is drawn last, on top
     ET.fromstring(svg)
+    assert render_png(spec).startswith(b"\x89PNG")
+
+
+def test_arcs_draw_a_curved_petal_from_each_star_centre_to_each_tip():
+    data = json.loads(EXAMPLES[0].read_text()) | {"canvas": {"width": 300, "height": 300}}  # 6-point stars
+    assert "<path" not in render_svg(PatternSpec.model_validate(data))
+    spec = PatternSpec.model_validate(data | {"arcs": True})
+    radius, tips = curved_petals(spec, 0, 0, 10)
+    assert radius == pytest.approx(10)  # for six petals the arcs have the star's own radius
+    assert [round(math.hypot(x, y), 6) for x, y in tips] == [10] * 6
+    flowers = ET.fromstring(render_svg(spec)).findall(f".//{SVG}path")
+    assert len(flowers) == len(build(spec))
+    assert all(f.get("d").count("A") == 12 for f in flowers)  # two arcs a petal
+    assert render_png(spec).startswith(b"\x89PNG")
+
+
+def test_lantern_cuts_the_pattern_into_tiles_that_meet_tip_to_side():
+    data = json.loads(EXAMPLES[0].read_text()) | {"canvas": {"width": 300, "height": 300}}
+    assert "<path" not in render_svg(PatternSpec.model_validate(data))
+    spec = PatternSpec.model_validate(data | {"lantern": True})
+    rx, ry, tiles = lanterns(spec)
+    (x, y), outline = tiles[0]
+    assert rx == 150 and ry < rx  # a tile is two stars wide, and squeezed in height
+    assert len(outline) == 10
+    assert outline[0][0] == x and outline[5][0] == x  # the top and bottom tips are on the centre line
+    assert outline[5][1] - outline[0][1] == pytest.approx(4 * ry)  # a tip reaches the middle of the next row
+    paths = ET.fromstring(render_svg(spec)).findall(f".//{SVG}path")
+    assert len(paths) == len(tiles)
+    assert all(p.get("d").count("A") == 6 and p.get("d").count("L") == 4 for p in paths)  # arcs joined by lines
     assert render_png(spec).startswith(b"\x89PNG")
