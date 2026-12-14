@@ -83,6 +83,7 @@ spec, attempts = photo_to_spec(Path("my_tile.jpg"), complete)
 - **Stone net:** say "carved stone net" or "stone straps". The same lantern net is drawn as raised straps of pale stone with a soft shadow, over the tile work, as on Moroccan mosque walls.
 - **Colours:** up to six colours, one for each kind of shape. Name your own colours, a tradition (Persian, Ottoman Iznik, Moroccan zellige, Mamluk) or a named palette: `ocean`, `sunset`, `earthy`, `colorblock`, `forest`, `golden`, `meadow`, `latte`, `veggie`.
 - **One colour:** say "in one colour" and name the colour. Every part is then a shade of it, at different levels of transparency.
+- **Lines only:** say "lines only", "outlines" or "no fill" and name the line colour, for example "olive lines only". No shape is filled. You get the line work alone on a pale background.
 - **Metallic:** say "metallic" and name a colour, for example "metallic olive". The lines turn to polished metal in that colour, with highlights, on a pale background.
 - **Glazed tiles:** say "glazed" or "ceramic". Every piece gets its own tone and a soft shine, like hand-made tiles.
 - **Carved relief:** say "carved" or "raised". The lines stand up from the surface with light and shadow.

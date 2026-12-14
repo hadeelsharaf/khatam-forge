@@ -120,6 +120,7 @@ def render_svg(spec: PatternSpec) -> str:
     `lantern` lays Moroccan lantern shapes over the pattern: "tiles" cuts it into tiles, each in its own
     tone, with a wide pale joint; "stone" draws the same net as raised straps of carved stone.
     `effect` adds a finish: "glazed" (hand-made tiles) or "relief" (carved lines).
+    `lines_only` leaves every shape unfilled, so only the lines show on the background.
     `fade` lets the pattern fade into the background, to leave room for text.
     `frame` draws one unit: the pattern cut to a hexagon, octagon or circle, with a border.
     """
@@ -131,6 +132,8 @@ def render_svg(spec: PatternSpec) -> str:
         background, band = "url(#backdrop)", "url(#metal)"
         fills = [_mix(base, 255, 0.5), _mix(base, 255, 0.2), _mix(base, 255, 0.7), _mix(base, 0, 0.1)]
         line = _mix(base, 0, 0.45) if spec.line.interlace else band
+    if spec.lines_only:
+        fills = [background]  # every shape takes the background colour, so only the lines show
     centre_fill = fills[1] if len(fills) > 1 else background
     petal_fills = (fills[:1] + fills[2:]) or [background]
     places = placements(spec)

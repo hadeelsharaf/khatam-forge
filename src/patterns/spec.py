@@ -52,6 +52,7 @@ class PatternSpec(Strict):
     # Moroccan lantern shapes over the pattern: flat "tiles" with pale joints, or a raised "stone" strap net
     lantern: Literal["tiles", "stone"] | None = None
     one_colour: bool = False  # draw everything as shades of the third palette colour
+    lines_only: bool = False  # no fills: only the lines, in the second palette colour, on the background
     effect: Literal["glazed", "relief"] | None = None  # a finish: hand-made tiles, or carved lines
     fade: Literal["top", "bottom", "left", "right", "centre"] | None = None  # where the pattern fades out, to leave room for text
     fade_after: int = Field(default=60, ge=0, le=90)  # percent of the image that shows the pattern; past it only the background is left

@@ -68,6 +68,9 @@ Rules:
   there for silver), on a pale background.
 - Set "one_colour" to true only when the request asks for one colour, a single colour or a
   monochrome design. Put that colour third in the palette; every part is then drawn in shades of it.
+- Set "lines_only" to true only when the request asks for lines only, outlines, line art, a line
+  drawing, or no fill. Only the lines are then drawn, in the second palette colour, on the
+  background. Put the line colour the request names second, and a pale tint of it first.
 - density is how many stars fit across the shorter side. Use 2 for a bold tile and
   4 to 6 for backgrounds, wallpapers and covers; when unsure, use 4.
 - inner_ratio near 0.3 gives sharp, thin points; near 0.9 gives a soft, round star.

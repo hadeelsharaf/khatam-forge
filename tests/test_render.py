@@ -167,3 +167,10 @@ def test_stone_lantern_draws_the_net_as_three_raised_strokes():
     widths = [float(p.get("stroke-width")) for p in net.findall(f"{SVG}path")]
     assert widths == sorted(widths, reverse=True) and len(widths) == 3  # edge, stone, line of light
     assert render_png(spec).startswith(b"\x89PNG")
+
+
+def test_lines_only_draws_no_fill_colours():
+    data = json.loads(EXAMPLES[0].read_text()) | {"palette": ["#eef0e4", "#606c38", "#aa1111", "#22bb22"]}
+    assert "#aa1111" in render_svg(PatternSpec.model_validate(data))
+    svg = render_svg(PatternSpec.model_validate(data | {"lines_only": True}))
+    assert "#aa1111" not in svg and "#22bb22" not in svg and "#606c38" in svg
