@@ -28,7 +28,7 @@ GLOW = ("44", "45")  # the two colour nodes in neon_palette.json
 SURFACES = {  # prompt words for surface.json, and how strongly the surface shows through the pattern
     "ceramic": ("glazed ceramic tile surface, glossy white glaze, fine crackle pattern, soft reflections, flat, top view", 0.75),
     "wood": ("light carved wood surface, fine wood grain, warm, flat, top view, texture", 0.75),
-    "sky": ("clear light blue sky, a few thin soft white clouds, daytime, bright, calm, scenery, minimal", 1.0),
+    "sky": ("bright light blue sky at midday, a few small fluffy white cumulus clouds, soft round edges, scattered, natural, realistic, photo background, sunny, calm, sky only", 1.0),
 }
 
 
