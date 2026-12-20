@@ -21,7 +21,8 @@ from vlm.theme_critic import judge
 
 HERE = Path(__file__).parent
 CRITIC = "openai/gpt-6-luna"
-SAMPLER, LINES = "9", "7"  # node ids in neon_lines.json
+SAMPLER, LINES, PROMPT = "9", "7", "5"  # node ids in neon_lines.json
+COLOURS = "cyan and magenta and purple"  # the colour words in the workflow's prompt
 
 
 def upload(url: str, name: str, png: bytes) -> None:
@@ -58,10 +59,13 @@ def main() -> None:
     parser.add_argument("--want", type=int, default=1, help="how many passing images to keep")
     parser.add_argument("--tries", type=int, default=8, help="the most images to paint")
     parser.add_argument("--seed", type=int, default=1, help="first seed; each try adds one")
+    parser.add_argument("--colours", default=COLOURS, help='colour words for the prompt, like "green and beige"')
     parser.add_argument("--url", default="http://127.0.0.1:8188", help="where ComfyUI listens")
     args = parser.parse_args()
 
     workflow = json.loads((HERE / "neon_lines.json").read_text(encoding="utf-8"))
+    prompt = workflow[PROMPT]["inputs"]
+    prompt["text"] = prompt["text"].replace(COLOURS, args.colours)
     spec = PatternSpec.model_validate_json(args.spec.read_text(encoding="utf-8"))
     upload(args.url, workflow[LINES]["inputs"]["image"], render_png(spec))
     critic = partial(complete, model=CRITIC)
