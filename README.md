@@ -177,7 +177,7 @@ The same loop can paint a surface in place of neon light. The model paints glaze
 .venv\Scripts\python comfyui\neon_loop.py comfyui\tiles_8.json --surface ceramic --want 2
 ```
 
-`--surface` takes `ceramic` or `wood`. The model sometimes signs its picture in a corner; the critic rejects those images.
+`--surface` takes `ceramic`, `wood` or `sky`. For the sky, use `comfyui/sky_8.json`: its stars are white and soft blue, because the sky shows through the pattern and would turn warm colours like gold into olive. The model sometimes signs its picture in a corner; the critic rejects those images.
 
 Without `--palette`, use `--colours "emerald green and warm beige"` to change the colour words of the prompt (the model follows them only loosely). Use `--url` when ComfyUI listens on another address, and `--tries` to set the most images to paint (8 when you do not set it).
 

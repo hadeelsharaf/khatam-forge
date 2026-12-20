@@ -23,10 +23,12 @@ HERE = Path(__file__).parent
 CRITIC = "openai/gpt-6-luna"
 SAMPLER, LINES, PROMPT = "9", "7", "5"  # node ids in neon_lines.json
 COLOURS = "cyan and magenta and purple"  # the colour words in the workflow's prompt
+BLEND = "23"  # the node in surface.json that lays the pattern over the surface
 GLOW = ("44", "45")  # the two colour nodes in neon_palette.json
-SURFACES = {  # prompt words for surface.json; the pattern keeps its own colours
-    "ceramic": "glazed ceramic tile surface, glossy white glaze, fine crackle pattern, soft reflections, flat, top view",
-    "wood": "light carved wood surface, fine wood grain, warm, flat, top view, texture",
+SURFACES = {  # prompt words for surface.json, and how strongly the surface shows through the pattern
+    "ceramic": ("glazed ceramic tile surface, glossy white glaze, fine crackle pattern, soft reflections, flat, top view", 0.75),
+    "wood": ("light carved wood surface, fine wood grain, warm, flat, top view, texture", 0.75),
+    "sky": ("clear light blue sky, a few thin soft white clouds, daytime, bright, calm, scenery, minimal", 1.0),
 }
 
 
@@ -90,7 +92,10 @@ def main() -> None:
         for node, colour in zip(GLOW, glow_colours(args.palette, picks)):
             workflow[node]["inputs"]["color"] = colour
     prompt = workflow[PROMPT]["inputs"]
-    prompt["text"] = prompt["text"].replace(COLOURS, args.colours).replace("SURFACE", SURFACES.get(args.surface, ""))
+    prompt["text"] = prompt["text"].replace(COLOURS, args.colours)
+    if args.surface:
+        words, workflow[BLEND]["inputs"]["blend_factor"] = SURFACES[args.surface]
+        prompt["text"] = prompt["text"].replace("SURFACE", words)
     spec = PatternSpec.model_validate_json(args.spec.read_text(encoding="utf-8"))
     upload(args.url, workflow[LINES]["inputs"]["image"], render_png(spec))
     critic = partial(complete, model=CRITIC)
