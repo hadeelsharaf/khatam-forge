@@ -15,7 +15,7 @@ from functools import partial
 from pathlib import Path
 
 from patterns.render_png import render_png
-from patterns.spec import PatternSpec
+from patterns.spec import MODERN_PALETTES, TRADITIONAL_PALETTES, PatternSpec
 from vlm.client import complete
 from vlm.theme_critic import judge
 
@@ -23,6 +23,19 @@ HERE = Path(__file__).parent
 CRITIC = "openai/gpt-6-luna"
 SAMPLER, LINES, PROMPT = "9", "7", "5"  # node ids in neon_lines.json
 COLOURS = "cyan and magenta and purple"  # the colour words in the workflow's prompt
+GLOW = ("44", "45")  # the two colour nodes in neon_palette.json
+
+
+def glow_colours(palette: str, picks: list[str]) -> list[int]:
+    """Two colours of a named palette, as numbers: the ones picked by name, or its two brightest."""
+    palettes = TRADITIONAL_PALETTES | MODERN_PALETTES
+    colours = next(colours for name, colours in palettes.items() if name.lower().startswith(palette.lower()))
+    codes = [colours[pick] for pick in picks] or sorted(colours.values(), key=brightness)[-2:]
+    return [int(code[1:], 16) for code in codes]
+
+
+def brightness(code: str) -> int:
+    return sum(int(code[i : i + 2], 16) for i in (1, 3, 5))
 
 
 def upload(url: str, name: str, png: bytes) -> None:
@@ -59,11 +72,18 @@ def main() -> None:
     parser.add_argument("--want", type=int, default=1, help="how many passing images to keep")
     parser.add_argument("--tries", type=int, default=8, help="the most images to paint")
     parser.add_argument("--seed", type=int, default=1, help="first seed; each try adds one")
-    parser.add_argument("--colours", default=COLOURS, help='colour words for the prompt, like "green and beige"')
+    parser.add_argument("--palette", help='a named palette, like "meadow"; its exact colours are used')
+    parser.add_argument("--glow", default="", help='two colour names from the palette, like "leaf green,cream"')
+    parser.add_argument("--colours", default=COLOURS, help='without --palette: colour words for the prompt, like "green and beige"')
     parser.add_argument("--url", default="http://127.0.0.1:8188", help="where ComfyUI listens")
     args = parser.parse_args()
 
-    workflow = json.loads((HERE / "neon_lines.json").read_text(encoding="utf-8"))
+    name = "neon_palette.json" if args.palette else "neon_lines.json"
+    workflow = json.loads((HERE / name).read_text(encoding="utf-8"))
+    if args.palette:
+        picks = [pick.strip() for pick in args.glow.split(",") if pick.strip()]
+        for node, colour in zip(GLOW, glow_colours(args.palette, picks)):
+            workflow[node]["inputs"]["color"] = colour
     prompt = workflow[PROMPT]["inputs"]
     prompt["text"] = prompt["text"].replace(COLOURS, args.colours)
     spec = PatternSpec.model_validate_json(args.spec.read_text(encoding="utf-8"))
@@ -81,7 +101,7 @@ def main() -> None:
             continue
         print(f"seed {seed}: {'pass' if passed else 'fail'} {scores} {reason}")
         if passed:
-            (out / f"neon_{seed}.png").write_bytes(fetch(args.url, image))
+            (out / f"neon_{args.spec.stem}_{args.palette or 'free'}_{seed}.png").write_bytes(fetch(args.url, image))
             kept += 1
             if kept == args.want:
                 break

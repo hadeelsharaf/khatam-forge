@@ -1,0 +1,528 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Anima Base v1"
+    },
+    "inputs": {
+      "unet_name": "anima-base-v1.0.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Text encoder"
+    },
+    "inputs": {
+      "clip_name": "qwen_3_06b_base.safetensors",
+      "type": "stable_diffusion",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAE"
+    },
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Turbo LoRA (8 steps)"
+    },
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "anima-turbo-lora-v0.2.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Prompt: a soft field of light (its colours only say where each palette colour goes)"
+    },
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "masterpiece, best quality, score_7, safe, no humans, abstract background, smooth vivid neon color gradient, cyan and magenta and purple light, soft glow, bokeh, blurry, aurora, simple background"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative prompt"
+    },
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, 1girl, 1boy, face, person, text, signature, watermark"
+    }
+  },
+  "7": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Pattern PNG from khatam-forge (white lines, grey or no fills, on black)"
+    },
+    "inputs": {
+      "image": "khatam_lines.png"
+    }
+  },
+  "8": {
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Lines to latent"
+    },
+    "inputs": {
+      "pixels": [
+        "7",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "Paint the light (change the seed for a new layout)"
+    },
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "latent_image": [
+        "8",
+        0
+      ],
+      "seed": 7,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Colour field image"
+    },
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save"
+    },
+    "inputs": {
+      "images": [
+        "52",
+        0
+      ],
+      "filename_prefix": "khatam_neon"
+    }
+  },
+  "20": {
+    "class_type": "ImageScaleBy",
+    "_meta": {
+      "title": "Shrink: removes every detail"
+    },
+    "inputs": {
+      "image": [
+        "10",
+        0
+      ],
+      "upscale_method": "area",
+      "scale_by": 0.0625
+    }
+  },
+  "22": {
+    "class_type": "ImageBlend",
+    "inputs": {
+      "image1": [
+        "49",
+        0
+      ],
+      "image2": [
+        "49",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "screen"
+    },
+    "_meta": {
+      "title": "Brighter colours for the lines"
+    }
+  },
+  "23": {
+    "class_type": "ImageBlend",
+    "inputs": {
+      "image1": [
+        "7",
+        0
+      ],
+      "image2": [
+        "50",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "multiply"
+    },
+    "_meta": {
+      "title": "The pattern takes the palette colours"
+    }
+  },
+  "24": {
+    "class_type": "ImageBlur",
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "blur_radius": 24,
+      "sigma": 10.0
+    },
+    "_meta": {
+      "title": "Blurred copy of the lines"
+    }
+  },
+  "25": {
+    "class_type": "ImageBlend",
+    "inputs": {
+      "image1": [
+        "24",
+        0
+      ],
+      "image2": [
+        "50",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "multiply"
+    },
+    "_meta": {
+      "title": "Coloured glow"
+    }
+  },
+  "26": {
+    "class_type": "ImageBlend",
+    "inputs": {
+      "image1": [
+        "49",
+        0
+      ],
+      "image2": [
+        "49",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "multiply"
+    },
+    "_meta": {
+      "title": "Dim the backdrop"
+    }
+  },
+  "27": {
+    "class_type": "ImageBlend",
+    "inputs": {
+      "image1": [
+        "26",
+        0
+      ],
+      "image2": [
+        "26",
+        0
+      ],
+      "blend_factor": 0.8,
+      "blend_mode": "multiply"
+    },
+    "_meta": {
+      "title": "Dim the backdrop more"
+    }
+  },
+  "28": {
+    "class_type": "ImageBlend",
+    "inputs": {
+      "image1": [
+        "27",
+        0
+      ],
+      "image2": [
+        "25",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "screen"
+    },
+    "_meta": {
+      "title": "Backdrop + glow"
+    }
+  },
+  "29": {
+    "class_type": "ImageBlend",
+    "inputs": {
+      "image1": [
+        "28",
+        0
+      ],
+      "image2": [
+        "25",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "screen"
+    },
+    "_meta": {
+      "title": "More glow"
+    }
+  },
+  "30": {
+    "class_type": "ImageBlend",
+    "inputs": {
+      "image1": [
+        "29",
+        0
+      ],
+      "image2": [
+        "23",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "screen"
+    },
+    "_meta": {
+      "title": "Add the neon khatam lines"
+    }
+  },
+  "40": {
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Where the first colour goes"
+    },
+    "inputs": {
+      "image": [
+        "20",
+        0
+      ],
+      "channel": "green"
+    }
+  },
+  "41": {
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "As an image"
+    },
+    "inputs": {
+      "mask": [
+        "40",
+        0
+      ]
+    }
+  },
+  "42": {
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Where the second colour goes"
+    },
+    "inputs": {
+      "image": [
+        "20",
+        0
+      ],
+      "channel": "red"
+    }
+  },
+  "43": {
+    "class_type": "MaskToImage",
+    "_meta": {
+      "title": "As an image"
+    },
+    "inputs": {
+      "mask": [
+        "42",
+        0
+      ]
+    }
+  },
+  "44": {
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "Palette colour 1"
+    },
+    "inputs": {
+      "width": 64,
+      "height": 64,
+      "batch_size": 1,
+      "color": 6986062
+    }
+  },
+  "45": {
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "Palette colour 2"
+    },
+    "inputs": {
+      "width": 64,
+      "height": 64,
+      "batch_size": 1,
+      "color": 15919311
+    }
+  },
+  "46": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Light in colour 1"
+    },
+    "inputs": {
+      "image1": [
+        "41",
+        0
+      ],
+      "image2": [
+        "44",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "multiply"
+    }
+  },
+  "47": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Light in colour 2"
+    },
+    "inputs": {
+      "image1": [
+        "43",
+        0
+      ],
+      "image2": [
+        "45",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "multiply"
+    }
+  },
+  "48": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Both colours together"
+    },
+    "inputs": {
+      "image1": [
+        "46",
+        0
+      ],
+      "image2": [
+        "47",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "screen"
+    }
+  },
+  "49": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Grow back to the pattern size: smooth colours only"
+    },
+    "inputs": {
+      "image1": [
+        "7",
+        0
+      ],
+      "image2": [
+        "48",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "normal"
+    }
+  },
+  "50": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Brighter again"
+    },
+    "inputs": {
+      "image1": [
+        "22",
+        0
+      ],
+      "image2": [
+        "22",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "screen"
+    }
+  },
+  "51": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "The whole pattern in colour 1"
+    },
+    "inputs": {
+      "image1": [
+        "7",
+        0
+      ],
+      "image2": [
+        "44",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "multiply"
+    }
+  },
+  "52": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Keep every line visible, also away from the light"
+    },
+    "inputs": {
+      "image1": [
+        "30",
+        0
+      ],
+      "image2": [
+        "51",
+        0
+      ],
+      "blend_factor": 0.45,
+      "blend_mode": "screen"
+    }
+  }
+}
