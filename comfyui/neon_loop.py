@@ -24,6 +24,10 @@ CRITIC = "openai/gpt-6-luna"
 SAMPLER, LINES, PROMPT = "9", "7", "5"  # node ids in neon_lines.json
 COLOURS = "cyan and magenta and purple"  # the colour words in the workflow's prompt
 GLOW = ("44", "45")  # the two colour nodes in neon_palette.json
+SURFACES = {  # prompt words for surface.json; the pattern keeps its own colours
+    "ceramic": "glazed ceramic tile surface, glossy white glaze, fine crackle pattern, soft reflections, flat, top view",
+    "wood": "light carved wood surface, fine wood grain, warm, flat, top view, texture",
+}
 
 
 def glow_colours(palette: str, picks: list[str]) -> list[int]:
@@ -74,18 +78,19 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=1, help="first seed; each try adds one")
     parser.add_argument("--palette", help='a named palette, like "meadow"; its exact colours are used')
     parser.add_argument("--glow", default="", help='two colour names from the palette, like "leaf green,cream"')
+    parser.add_argument("--surface", choices=SURFACES, help="paint a surface under a coloured pattern, not neon")
     parser.add_argument("--colours", default=COLOURS, help='without --palette: colour words for the prompt, like "green and beige"')
     parser.add_argument("--url", default="http://127.0.0.1:8188", help="where ComfyUI listens")
     args = parser.parse_args()
 
-    name = "neon_palette.json" if args.palette else "neon_lines.json"
+    name = "surface.json" if args.surface else "neon_palette.json" if args.palette else "neon_lines.json"
     workflow = json.loads((HERE / name).read_text(encoding="utf-8"))
-    if args.palette:
+    if args.palette and not args.surface:
         picks = [pick.strip() for pick in args.glow.split(",") if pick.strip()]
         for node, colour in zip(GLOW, glow_colours(args.palette, picks)):
             workflow[node]["inputs"]["color"] = colour
     prompt = workflow[PROMPT]["inputs"]
-    prompt["text"] = prompt["text"].replace(COLOURS, args.colours)
+    prompt["text"] = prompt["text"].replace(COLOURS, args.colours).replace("SURFACE", SURFACES.get(args.surface, ""))
     spec = PatternSpec.model_validate_json(args.spec.read_text(encoding="utf-8"))
     upload(args.url, workflow[LINES]["inputs"]["image"], render_png(spec))
     critic = partial(complete, model=CRITIC)
@@ -101,7 +106,7 @@ def main() -> None:
             continue
         print(f"seed {seed}: {'pass' if passed else 'fail'} {scores} {reason}")
         if passed:
-            (out / f"neon_{args.spec.stem}_{args.palette or 'free'}_{seed}.png").write_bytes(fetch(args.url, image))
+            (out / f"neon_{args.spec.stem}_{args.surface or args.palette or 'free'}_{seed}.png").write_bytes(fetch(args.url, image))
             kept += 1
             if kept == args.want:
                 break

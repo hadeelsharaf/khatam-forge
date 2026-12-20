@@ -171,6 +171,14 @@ ComfyUI must be open, and the critic needs the OpenRouter key. The script draws 
 
 This runs `comfyui/neon_palette.json`. There the image model only decides where the light goes, and the two exact palette colours are painted in by the workflow, so no other colour can appear. Without `--glow` the two brightest colours of the palette are used. `comfyui/stars_8.json` and `comfyui/stars_6.json` are plain 8-point and 6-point star patterns. Bright colours work best: muted earth tones look murky on black.
 
+The same loop can paint a surface in place of neon light. The model paints glazed tiles or wood, and the pattern is laid over it in its own colours (`comfyui/surface.json`):
+
+```
+.venv\Scripts\python comfyui\neon_loop.py comfyui\tiles_8.json --surface ceramic --want 2
+```
+
+`--surface` takes `ceramic` or `wood`. The model sometimes signs its picture in a corner; the critic rejects those images.
+
 Without `--palette`, use `--colours "emerald green and warm beige"` to change the colour words of the prompt (the model follows them only loosely). Use `--url` when ComfyUI listens on another address, and `--tries` to set the most images to paint (8 when you do not set it).
 
 The workflow uses only built-in ComfyUI nodes and these model files: `anima-base-v1.0.safetensors`, `anima-turbo-lora-v0.2.safetensors`, `qwen_3_06b_base.safetensors` and `qwen_image_vae.safetensors`. Anima is under the CircleStone Labs Non-Commercial License: the model is for non-commercial use, and the licence lets you use the images you make for any purpose. Read the [licence](https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md) before you use it.
