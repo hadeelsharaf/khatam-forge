@@ -1,0 +1,224 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Anima Base v1"
+    },
+    "inputs": {
+      "unet_name": "anima-base-v1.0.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Text encoder"
+    },
+    "inputs": {
+      "clip_name": "qwen_3_06b_base.safetensors",
+      "type": "stable_diffusion",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "VAE"
+    },
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Turbo LoRA (8 steps)"
+    },
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "anima-turbo-lora-v0.2.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Prompt: the neon backdrop"
+    },
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "masterpiece, best quality, score_7, safe, no humans, abstract background, glowing neon circuit board, cyan and magenta light trails, cyberpunk, futuristic game wallpaper, dark navy background, bloom, depth, ultra fine details"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Negative prompt"
+    },
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, 1girl, 1boy, face, person, text, signature, watermark"
+    }
+  },
+  "7": {
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Khatam lines PNG from khatam-forge (bright lines on black)"
+    },
+    "inputs": {
+      "image": "khatam_lines.png"
+    }
+  },
+  "8": {
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Lines to latent"
+    },
+    "inputs": {
+      "pixels": [
+        "7",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "Paint the backdrop (denoise: lower keeps more of the pattern)"
+    },
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "latent_image": [
+        "8",
+        0
+      ],
+      "seed": 7,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 0.9
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "Backdrop image"
+    },
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Dim the backdrop"
+    },
+    "inputs": {
+      "image1": [
+        "10",
+        0
+      ],
+      "image2": [
+        "10",
+        0
+      ],
+      "blend_factor": 0.75,
+      "blend_mode": "multiply"
+    }
+  },
+  "12": {
+    "class_type": "ImageBlur",
+    "_meta": {
+      "title": "Glow: blurred copy of the lines"
+    },
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ],
+      "blur_radius": 20,
+      "sigma": 10.0
+    }
+  },
+  "13": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Add the glow"
+    },
+    "inputs": {
+      "image1": [
+        "11",
+        0
+      ],
+      "image2": [
+        "12",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "screen"
+    }
+  },
+  "14": {
+    "class_type": "ImageBlend",
+    "_meta": {
+      "title": "Add the exact khatam lines"
+    },
+    "inputs": {
+      "image1": [
+        "13",
+        0
+      ],
+      "image2": [
+        "7",
+        0
+      ],
+      "blend_factor": 1.0,
+      "blend_mode": "screen"
+    }
+  },
+  "15": {
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save"
+    },
+    "inputs": {
+      "images": [
+        "14",
+        0
+      ],
+      "filename_prefix": "khatam_neon"
+    }
+  }
+}
