@@ -24,6 +24,7 @@ flowchart LR
 - **`vlm/text_to_spec.py`**: sends the prompt with the spec's JSON schema, checks the reply with `PatternSpec`, and on an invalid reply sends the error back once.
 - **`vlm/photo_to_spec.py`**: sends a tile photo to the model with the same rules and the same retry, and gets a spec back.
 - **`vlm/critic.py`**: draws the spec as a small PNG and sends it, with the request and the spec, to a second model. That model gives a score from 1 to 10 and a better spec. The loop repeats up to three times and stops early when the critic keeps the spec or its reply cannot be used. The canvas is never changed.
+- **`vlm/theme_critic.py`**: judges a finished image, not a spec. A model scores five checks from 1 to 5 (calm mood, clear pattern, no clutter, soft colours, no faces or text), and the image passes when every check is 3 or higher. Used by `comfyui/neon_loop.py`, an optional script outside the package: it sends `comfyui/neon_lines.json` to a running ComfyUI with one seed after another and keeps the images that pass.
 - **`eval/run_eval.py`**: runs 20 prompts, prints the valid-spec rate, and writes a gallery to `eval/results/text_to_spec.html`.
 - **`eval/critic_eval.py`**: runs the critic loop on 10 prompts, prints the score per round and the cost, and writes `eval/results/critic_loop.html`.
 - **`eval/photo_eval.py`**: runs several models on the labelled images in `eval/photos` (labels and photo credits in `eval/labels.csv`), prints points accuracy, cost and time per model, and writes `eval/results/photo_to_spec.html`.

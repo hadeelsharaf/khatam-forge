@@ -1,0 +1,88 @@
+"""Neon loop: ComfyUI paints the neon image, the theme critic keeps only the calm ones.
+
+ComfyUI must be open. Run from the repo folder:
+    .venv\\Scripts\\python comfyui\\neon_loop.py --want 2
+Images that pass are saved in output/. Standard library only, plus this repo's own modules.
+"""
+
+import argparse
+import json
+import time
+import urllib.parse
+import urllib.request
+import uuid
+from functools import partial
+from pathlib import Path
+
+from patterns.render_png import render_png
+from patterns.spec import PatternSpec
+from vlm.client import complete
+from vlm.theme_critic import judge
+
+HERE = Path(__file__).parent
+CRITIC = "openai/gpt-6-luna"
+SAMPLER, LINES = "9", "7"  # node ids in neon_lines.json
+
+
+def upload(url: str, name: str, png: bytes) -> None:
+    """Put the lines PNG in ComfyUI's input folder."""
+    mark = uuid.uuid4().hex
+    body = (
+        f'--{mark}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n'
+        f'--{mark}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\n'
+        "Content-Type: image/png\r\n\r\n"
+    ).encode() + png + f"\r\n--{mark}--\r\n".encode()
+    headers = {"Content-Type": f"multipart/form-data; boundary={mark}"}
+    urllib.request.urlopen(urllib.request.Request(f"{url}/upload/image", body, headers))
+
+
+def paint(url: str, workflow: dict, seed: int) -> dict:
+    """Run the workflow with this seed and return ComfyUI's record of the saved image."""
+    workflow[SAMPLER]["inputs"]["seed"] = seed
+    request = urllib.request.Request(f"{url}/prompt", json.dumps({"prompt": workflow}).encode())
+    job = json.load(urllib.request.urlopen(request))["prompt_id"]
+    while True:
+        history = json.load(urllib.request.urlopen(f"{url}/history/{job}"))
+        if job in history:
+            return next(iter(history[job]["outputs"].values()))["images"][0]
+        time.sleep(1)
+
+
+def fetch(url: str, image: dict, **extra: str) -> bytes:
+    return urllib.request.urlopen(f"{url}/view?{urllib.parse.urlencode(image | extra)}").read()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("spec", nargs="?", default=HERE / "khatam_lines.json", type=Path, help="lines-only spec")
+    parser.add_argument("--want", type=int, default=1, help="how many passing images to keep")
+    parser.add_argument("--tries", type=int, default=8, help="the most images to paint")
+    parser.add_argument("--seed", type=int, default=1, help="first seed; each try adds one")
+    parser.add_argument("--url", default="http://127.0.0.1:8188", help="where ComfyUI listens")
+    args = parser.parse_args()
+
+    workflow = json.loads((HERE / "neon_lines.json").read_text(encoding="utf-8"))
+    spec = PatternSpec.model_validate_json(args.spec.read_text(encoding="utf-8"))
+    upload(args.url, workflow[LINES]["inputs"]["image"], render_png(spec))
+    critic = partial(complete, model=CRITIC)
+    out = Path("output")
+    out.mkdir(exist_ok=True)
+    kept = 0
+    for seed in range(args.seed, args.seed + args.tries):
+        image = paint(args.url, workflow, seed)
+        try:  # the critic gets a small JPEG, which keeps the call cheap
+            passed, scores, reason = judge(fetch(args.url, image, preview="jpeg;85"), critic, "image/jpeg")
+        except (ValueError, KeyError):
+            print(f"seed {seed}: the critic's reply could not be read")
+            continue
+        print(f"seed {seed}: {'pass' if passed else 'fail'} {scores} {reason}")
+        if passed:
+            (out / f"neon_{seed}.png").write_bytes(fetch(args.url, image))
+            kept += 1
+            if kept == args.want:
+                break
+    print(f"kept {kept} of {args.want} wanted; see {out}/")
+
+
+if __name__ == "__main__":
+    main()

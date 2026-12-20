@@ -155,6 +155,16 @@ flowchart LR
 2. Copy `khatam_lines.png` into the ComfyUI `input` folder.
 3. Open `comfyui/neon_lines.json` in ComfyUI and press Run. Change the seed for a new colour layout, or edit the prompt for other colours.
 
+### Let a critic keep only the calm ones
+
+Some seeds give a loud or harsh image. `comfyui/neon_loop.py` paints one image after another and shows each to a vision model, the theme critic (`src/vlm/theme_critic.py`). The critic scores five checks from 1 to 5: calm mood, clear pattern, no clutter, soft colours, and no faces, text or signatures. An image is kept only when every check is 3 or higher.
+
+```
+.venv\Scripts\python comfyui\neon_loop.py --want 2
+```
+
+ComfyUI must be open, and the critic needs the OpenRouter key. The script draws the lines PNG, sends it to ComfyUI, and saves the images that pass in `output/`. Use `--url` when ComfyUI listens on another address, and `--tries` to set the most images to paint (8 when you do not set it).
+
 The workflow uses only built-in ComfyUI nodes and these model files: `anima-base-v1.0.safetensors`, `anima-turbo-lora-v0.2.safetensors`, `qwen_3_06b_base.safetensors` and `qwen_image_vae.safetensors`. Anima is under the CircleStone Labs Non-Commercial License: the model is for non-commercial use, and the licence lets you use the images you make for any purpose. Read the [licence](https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md) before you use it.
 
 ## Photo credits
