@@ -1,0 +1,1 @@
+{"tiling": "square", "star": {"points": 8, "inner_ratio": 0.6}, "line": {"width": 4, "interlace": false}, "palette": ["#f7f3e8", "#1f3b73", "#2aa5a0", "#c9a227", "#1c4e9c", "#1f7a4d"], "canvas": {"width": 1536, "height": 864}, "density": 2}

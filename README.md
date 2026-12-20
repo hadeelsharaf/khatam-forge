@@ -129,6 +129,60 @@ Models are called through OpenRouter. The default is `qwen/qwen4-35b-a3b`, which
 
 A second model can look at the drawn image, give it a score from 1 to 10 and suggest a better spec. The loop repeats this up to three times. The code is in `src/vlm/critic.py`, and `eval/critic_eval.py` measures whether the scores really go up and what it costs. With `openai/gpt-6-luna` as the critic, the mean score on 10 prompts went from 5.4 to 7.8. It went up on 8 prompts and down on none, for 2 cents in total. The critic mostly fixes colours that did not match the request.
 
+## Neon backgrounds with ComfyUI (optional)
+
+This step is optional and runs after the engine. It turns a lines-only pattern into a glowing neon background, in the style of futuristic game wallpapers. It uses [ComfyUI](https://www.comfy.org/) and a local image model, so it needs a PC with a GPU. It was tested on a laptop with 6 GB of GPU memory: one 1536 x 864 image takes about 12 seconds.
+
+<img src="docs/gallery/13_neon_lines.png" width="720" alt="Khatam lines in neon colours">
+
+The engine still draws every line. The image model only paints a soft field of colours. ComfyUI blurs that field, gives its colours to the khatam lines, and adds a glow.
+
+```mermaid
+flowchart LR
+  S[spec with lines_only] --> E[khatam-forge engine] --> P[white lines PNG]
+  P --> C[ComfyUI: model paints a soft colour field]
+  C --> B[lines take the colours, plus glow]
+  P --> B
+  B --> O[neon PNG]
+```
+
+1. Draw the lines, white on black:
+
+   ```
+   .venv\Scripts\python -c "from pathlib import Path; from patterns.spec import PatternSpec; from patterns.render_png import render_png; Path('khatam_lines.png').write_bytes(render_png(PatternSpec.model_validate_json(Path('comfyui/khatam_lines.json').read_text())))"
+   ```
+
+2. Copy `khatam_lines.png` into the ComfyUI `input` folder.
+3. Open `comfyui/neon_lines.json` in ComfyUI and press Run. Change the seed for a new colour layout, or edit the prompt for other colours.
+
+### Let a critic keep only the calm ones
+
+Some seeds give a loud or harsh image. `comfyui/neon_loop.py` paints one image after another and shows each to a vision model, the theme critic (`src/vlm/theme_critic.py`). The critic scores five checks from 1 to 5: calm mood, clear pattern, no clutter, soft colours, and no faces, text or signatures. An image is kept only when every check is 3 or higher.
+
+```
+.venv\Scripts\python comfyui\neon_loop.py --want 2
+```
+
+ComfyUI must be open, and the critic needs the OpenRouter key. The script draws the lines PNG, sends it to ComfyUI, and saves the images that pass in `output/`. To use one of the project's named palettes, add `--palette`:
+
+```
+.venv\Scripts\python comfyui\neon_loop.py comfyui\stars_8.json --palette meadow --glow "leaf green,cream" --want 2
+```
+
+This runs `comfyui/neon_palette.json`. There the image model only decides where the light goes, and the two exact palette colours are painted in by the workflow, so no other colour can appear. Without `--glow` the two brightest colours of the palette are used. `comfyui/stars_8.json` and `comfyui/stars_6.json` are plain 8-point and 6-point star patterns. Bright colours work best: muted earth tones look murky on black.
+
+The same loop can paint a surface in place of neon light. The model paints glazed tiles or wood, and the pattern is laid over it in its own colours (`comfyui/surface.json`):
+
+```
+.venv\Scripts\python comfyui\neon_loop.py comfyui\tiles_8.json --surface ceramic --want 2
+```
+
+`--surface` takes `ceramic`, `wood` or `sky`. For the sky, use `comfyui/sky_8.json`: its stars are white and soft blue, because the sky shows through the pattern and would turn warm colours like gold into olive. The model sometimes signs its picture in a corner; the critic rejects those images.
+
+Without `--palette`, use `--colours "emerald green and warm beige"` to change the colour words of the prompt (the model follows them only loosely). Use `--url` when ComfyUI listens on another address, and `--tries` to set the most images to paint (8 when you do not set it).
+
+The workflow uses only built-in ComfyUI nodes and these model files: `anima-base-v1.0.safetensors`, `anima-turbo-lora-v0.2.safetensors`, `qwen_3_06b_base.safetensors` and `qwen_image_vae.safetensors`. Anima is under the CircleStone Labs Non-Commercial License: the model is for non-commercial use, and the licence lets you use the images you make for any purpose. Read the [licence](https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md) before you use it.
+
 ## Photo credits
 
 The test photos in `eval/photos` come from Wikimedia Commons. Each photo's title, author, licence and source link is listed in `eval/labels.csv`.
