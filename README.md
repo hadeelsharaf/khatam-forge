@@ -129,6 +129,34 @@ Models are called through OpenRouter. The default is `qwen/qwen4-35b-a3b`, which
 
 A second model can look at the drawn image, give it a score from 1 to 10 and suggest a better spec. The loop repeats this up to three times. The code is in `src/vlm/critic.py`, and `eval/critic_eval.py` measures whether the scores really go up and what it costs. With `openai/gpt-6-luna` as the critic, the mean score on 10 prompts went from 5.4 to 7.8. It went up on 8 prompts and down on none, for 2 cents in total. The critic mostly fixes colours that did not match the request.
 
+## Neon backgrounds with ComfyUI (optional)
+
+This step is optional and runs after the engine. It turns a lines-only pattern into a glowing neon background, in the style of futuristic game wallpapers. It uses [ComfyUI](https://www.comfy.org/) and a local image model, so it needs a PC with a GPU. It was tested on a laptop with 6 GB of GPU memory: one 1536 x 864 image takes about 12 seconds.
+
+<img src="docs/gallery/13_neon_lines.png" width="720" alt="Khatam lines in neon colours">
+
+The engine still draws every line. The image model only paints a soft field of colours. ComfyUI blurs that field, gives its colours to the khatam lines, and adds a glow.
+
+```mermaid
+flowchart LR
+  S[spec with lines_only] --> E[khatam-forge engine] --> P[white lines PNG]
+  P --> C[ComfyUI: model paints a soft colour field]
+  C --> B[lines take the colours, plus glow]
+  P --> B
+  B --> O[neon PNG]
+```
+
+1. Draw the lines, white on black:
+
+   ```
+   .venv\Scripts\python -c "from pathlib import Path; from patterns.spec import PatternSpec; from patterns.render_png import render_png; Path('khatam_lines.png').write_bytes(render_png(PatternSpec.model_validate_json(Path('comfyui/khatam_lines.json').read_text())))"
+   ```
+
+2. Copy `khatam_lines.png` into the ComfyUI `input` folder.
+3. Open `comfyui/neon_lines.json` in ComfyUI and press Run. Change the seed for a new colour layout, or edit the prompt for other colours.
+
+The workflow uses only built-in ComfyUI nodes and these model files: `anima-base-v1.0.safetensors`, `anima-turbo-lora-v0.2.safetensors`, `qwen_3_06b_base.safetensors` and `qwen_image_vae.safetensors`. Anima is under the CircleStone Labs Non-Commercial License: the model is for non-commercial use, and the licence lets you use the images you make for any purpose. Read the [licence](https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md) before you use it.
+
 ## Photo credits
 
 The test photos in `eval/photos` come from Wikimedia Commons. Each photo's title, author, licence and source link is listed in `eval/labels.csv`.
